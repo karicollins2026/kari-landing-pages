@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kari Collins | New Home Specialist, Upstate SC</title>
+<title>Kari Collins | New Home Specialist at Eastwood Homes</title>
 <meta name="description" content="Kari Collins, New Home Specialist in Upstate South Carolina. Call, text or email for new construction and quick move-in homes. Hablo español.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://karicollinsrealtor.com/">
-<meta property="og:title" content="Kari Collins | New Home Specialist, Upstate SC">
+<meta property="og:title" content="Kari Collins | New Home Specialist at Eastwood Homes">
 <meta property="og:description" content="New construction and quick move-in homes in Upstate South Carolina. Call, text or email me. Hablo español.">
 <meta property="og:image" content="https://karicollinsrealtor.com/kari.jpg">
 <meta name="twitter:card" content="summary">
@@ -17,14 +17,18 @@
 :root{color-scheme:light dark;--blue:#0000F8;--cream:light-dark(#F5E9DA,#26231f);--bg:light-dark(#FFFFFF,#111111);--ink:light-dark(#111111,#F5F5F5);--soft:light-dark(#333333,#c9c9c9);--line:light-dark(#e6ddd0,#3a3a3a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-main{width:100%;max-width:460px;padding:48px 20px 32px;text-align:center;flex:1}
-.photo{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:4px solid var(--bg);box-shadow:0 0 0 3px var(--blue)}
+.hero{position:fixed;inset:0;z-index:-1;background:var(--cream) url(/house.jpg) center 40%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(17,17,17,.10),rgba(17,17,17,.30))}
+main{width:calc(100% - 32px);max-width:480px;margin:48px 16px 24px;padding:40px 28px 32px;text-align:center;background:var(--bg);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+@media(min-width:900px){body{align-items:flex-start}main{margin-left:8vw}footer{align-self:stretch}}
+@media(max-width:600px){.hero{position:absolute;bottom:auto;height:300px}.hero::after{background:linear-gradient(rgba(17,17,17,0),rgba(17,17,17,.15))}main{margin:170px 12px 24px;width:calc(100% - 24px);padding:28px 18px 28px}.social a{padding:8px 10px}body{background:var(--cream)}}
+.photo{width:132px;height:132px;margin-top:-4px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:4px solid var(--bg);box-shadow:0 0 0 3px var(--blue)}
 h1{font:800 34px/1.1 Outfit,Inter,sans-serif;margin:18px 0 6px}
 .tag{margin:0;color:var(--soft);font-size:16px}
 .es{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--blue)}
 @media (prefers-color-scheme:dark){.es{color:#8a8aff}}
 .links{display:grid;gap:12px;margin-top:28px}
-.links a{display:flex;align-items:center;justify-content:center;min-height:54px;padding:12px 20px;border-radius:28px;font-weight:600;font-size:16px;text-decoration:none;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.links a{display:flex;align-items:center;justify-content:center;min-height:54px;padding:12px 20px;border-radius:28px;font-weight:600;font-size:16px;text-decoration:none;background:var(--cream);color:var(--ink);border:1.5px solid var(--line)}
 .links a.main{background:var(--blue);border-color:var(--blue);color:#fff}
 .links a:hover{border-color:var(--blue)}
 .links a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
@@ -33,14 +37,16 @@ h1{font:800 34px/1.1 Outfit,Inter,sans-serif;margin:18px 0 6px}
 .social a:hover{border-color:var(--blue)}
 .social a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .small{margin:28px 0 0;font-size:13px;color:var(--soft)}
-footer{font-size:12px;color:var(--soft);padding:0 20px 24px;text-align:center}
+footer{font-size:12px;color:#fff;padding:0 20px 24px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@media(max-width:600px){footer{color:var(--soft);text-shadow:none}}
 </style>
 </head>
 <body>
+<div class="hero" aria-hidden="true"></div>
 <main>
  <img class="photo" src="/kari.jpg" width="480" height="624" alt="Kari Collins">
  <h1>Kari Collins</h1>
- <p class="tag">New Home Specialist · Upstate South Carolina</p>
+ <p class="tag">New Home Specialist<br>at Eastwood Homes · Upstate SC</p>
  <span class="es">Hablo español</span>
  <nav class="links" aria-label="Contact Kari">
   <a class="main" href="tel:+18643762770">Call 864-376-2770</a>
@@ -57,6 +63,6 @@ footer{font-size:12px;color:var(--soft);padding:0 20px 24px;text-align:center}
  </nav>
  <p class="small">Realtors: see the <a href="/hot-sheet">hot sheet</a> and <a href="/disclosures">incentive disclosures</a>.</p>
 </main>
-<footer>Kari Collins · New Home Specialist · Equal Housing Opportunity</footer>
+<footer>Kari Collins · New Home Specialist at Eastwood Homes · Equal Housing Opportunity</footer>
 </body>
 </html>
