@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /hot-sheet
+Disallow: /disclosures
