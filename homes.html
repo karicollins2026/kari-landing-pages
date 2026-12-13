@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quick move-in homes in Upstate SC | Kari Collins</title>
-<meta name="description" content="New Eastwood homes across Upstate South Carolina that are ready now or within 30 to 45 days. Call or text Kari Collins, New Home Specialist. Hablo español.">
-<meta property="og:title" content="Quick move-in homes in Upstate SC">
-<meta property="og:description" content="New Eastwood homes ready now or within 30 to 45 days. Call or text Kari Collins.">
+<title>Available inventory in Upstate SC | Kari Collins</title>
+<meta name="description" content="Available new Eastwood homes across Upstate South Carolina. Call or text Kari Collins, New Home Specialist. Hablo español.">
+<meta property="og:title" content="Available inventory in Upstate SC">
+<meta property="og:description" content="Available new Eastwood homes across the Upstate. Call or text Kari Collins.">
 <meta property="og:image" content="https://karicollinsrealtor.com/house.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
@@ -31,7 +31,7 @@ header p{margin:12px 0 0;font-size:18px;max-width:36em;color:#f1f1f1}
 .key .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font-size:15px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;white-space:nowrap}
 .tag.now{background:var(--blue);color:#fff}
-.tag.soon{border:1.5px solid var(--soft);color:var(--soft)}
+button.pick{border:0;cursor:pointer;font:700 13px Inter,sans-serif;padding:8px 14px;border-radius:16px;min-height:36px}button.pick:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
 nav button{flex:none;font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 nav button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -56,13 +56,13 @@ footer a{color:#fff}
 <body>
 <header class="band">
  <div class="wrap">
-  <h1>Quick move-in homes</h1>
-  <p>New Eastwood homes across the Upstate that are ready now or will be finished within 30 to 45 days. Call or text me to tour any of them, or to hear about current offers.</p>
+  <h1>Available inventory</h1>
+  <p>New Eastwood homes available across the Upstate. Call or text me to tour any of them, or to hear about current offers.</p>
   <div class="cta"><a class="btn main" href="tel:+18643762770">Call 864-376-2770</a><a class="btn alt" href="sms:+18643762770">Send a text</a><a class="btn alt" href="/">Back to home</a></div>
  </div>
 </header>
 <section class="key" aria-label="Legend">
- <div class="wrap"><span><span class="tag now">Ready now</span> Finished and ready to close</span><span><span class="tag soon">30–45 days</span> Almost finished, ready in 30 to 45 days</span><span>Updated December 2, 2026 · Hablo español</span></div>
+ <div class="wrap"><button type="button" class="tag now pick" id="readyBtn">Ready now</button><span>Finished and ready to close. Tap to see only these homes.</span><span>Updated December 2, 2026 · Hablo español</span></div>
 </section>
 <nav class="scroll" id="filters" aria-label="Filter by community"></nav>
 <main class="band" style="padding-top:28px"><div class="wrap" id="list"></div></main>
@@ -74,18 +74,19 @@ footer a{color:#fff}
 <script>
 {
 const C=[{"n": "Benjamin's Grove", "c": "Woodruff", "h": "HOA $455/yr", "x": "Pool, Cabana, Pickleball, Firepits", "homes": [["323 Goodison Way", "Edgefield", 464900, "4", "3.5", "3,130", "2 Car", "Lux Shower, Designer Kitchen, Quartz, Covered Porch, Fireplace", 1], ["339 Goodison Way", "Edgefield", 489900, "4", "3.5", "3,130", "2 Car", "Lux Bath, Designer Kitchen, Quartz, Covered Porch, Fireplace", 1], ["327 Goodison Way", "Avery", 419900, "4", "3", "2,562", "2 Car", "Lux Shower, Designer Kitchen, Quartz, Covered Porch, Fireplace", 0], ["315 Goodison Way", "Sullivan", 444900, "4", "3.5", "2,704", "2 Car", "Lux Shower, Designer Kitchen, Quartz, Covered Porch, Fireplace", 0], ["331 Goodison Way", "Caldwell", 445000, "4", "3", "2,071", "2 Car", "Lux Shower, Designer Kitchen, Quartz, Covered Porch, Fireplace", 0], ["343 Goodison Way", "Sullivan", 489900, "4", "3.5", "2,704", "2 Car", "Lux Bath, Designer Kitchen, Quartz, Covered Porch, Fireplace", 0], ["335 Goodison Way", "Charleston", 489900, "5", "4", "3,483", "2 Car", "Lux Bath, Designer Kitchen, Quartz, Patio, Loft, Fireplace", 0]]}, {"n": "Claiborne", "c": "Landrum", "h": "HOA $700/yr", "x": "Playground, Firepit, Walking Trails, Pickleball", "homes": [["1120 Stable Way", "Fenwick", 339900, "3", "2", "1,738", "2 Car", "Shower, Quartz, Covered Porch, Fireplace", 1], ["1024 Horse Whisper Run", "Raleigh", 389900, "4", "3.5", "2,449", "2 Car", "Lux Shower, Quartz, Covered Porch, Jack & Jill Bath, Fireplace", 1], ["1124 Stable Way", "Cypress", 399900, "4", "3", "2,486", "2 Car", "Lux Shower, Quartz, Informal Dining, Fireplace, Gas Range", 1], ["1125 Stable Way", "Avery", 399900, "4", "3", "2,568", "2 Car", "Lux Bath, Quartz, Covered Porch, Gas Range", 1], ["1121 Stable Way", "Raleigh", 429900, "4", "3.5", "2,449", "2 Car", "Lux Bath, Designer Kitchen, Quartz, Covered Porch, Fireplace, Jack & Jill Bath", 1]]}, {"n": "Founders Club", "c": "Moore", "h": "HOA $125/qtr", "x": "Pickleball", "homes": [["1821 Betsy Ross Dr", "Avery", 399900, "4", "3", "2,568", "2 Car", "Lux Bath, Quartz, Covered Porch", 1], ["1724 Constitution Ln", "Avery", 414900, "4", "3", "2,568", "2 Car", "Lux Shower, Quartz, Covered Porch, Fireplace", 1], ["1824 Betsy Ross Dr", "Cypress", 439900, "4", "3", "2,438", "2 Car", "Lux Bath, Designer Kitchen, Quartz, Informal Dining, Fireplace", 1], ["1813 Betsy Ross Dr", "Cypress", 414900, "4", "3", "2,438", "2 Car", "Lux Shower, Designer Kitchen, Quartz, Covered Porch", 0], ["1817 Betsy Ross Dr", "Raleigh", 424900, "4", "4", "2,449", "2 Car", "Lux Shower, Designer Kitchen, Quartz, Covered Porch", 0]]}, {"n": "Harrington", "c": "Greenville", "h": "HOA $500/yr", "x": "Playground, Firepit, Pool, Cabana", "homes": [["620 Whittier Street", "Cypress", 349900, "4", "3", "2,438", "2 Car", "Shower, Granite", 1]]}, {"n": "Hinson Farm", "c": "Fountain Inn", "h": "HOA $425/yr", "x": "Pool, Cabana, Pickleball, Firepit", "homes": [["613 Bluestem Circle", "Arlington", 417500, "3", "2.5", "2,230", "2 Car", "Lux Bath, Quartz, Fireplace", 1], ["611 Bluestem Circle", "Dillon", 422500, "3", "2.5", "2,335", "2 Car", "5-Piece Bath, Quartz", 1], ["607 Bluestem Circle", "Edinburg", 424900, "4", "3.5", "2,542", "2 Car", "Shower, Quartz, Covered Porch, Fireplace", 1], ["609 Bluestem Circle", "Clayton", 424900, "3", "2.5", "2,381", "2 Car", "Lux Shower, Quartz, Fireplace", 1], ["606 Bluestem Circle", "Ellerbe", 389900, "3", "2.5", "1,913", "2 Car", "5-Piece Bath, Quartz", 0], ["610 Bluestem Circle", "Ellerbe", 399900, "3", "2.5", "1,913", "2 Car", "3rd Floor, Shower, Quartz", 0]]}, {"n": "Irby Glen", "c": "Spartanburg", "h": "HOA $450/yr", "x": "", "homes": [["607 Stroble Court", "Ellerbe", 324900, "3", "2.5", "1,913", "2 Car", "5-Piece Bath, Quartz", 1], ["606 Stroble Court", "Newberry", 349900, "5", "3", "2,142", "2 Car", "Shower, Quartz, Informal Dining, Guest Suite, Bed 4", 1], ["516 Hardison Ln", "Drexel", 374900, "4", "2.5", "2,591", "2 Car", "Shower, Office, Informal Dining, Loft, Fireplace", 1], ["520 Hardison Ln", "Avery", 399900, "4", "3", "2,568", "2 Car", "Covered Porch, Loft", 1]]}, {"n": "Kayfield at Midway", "c": "Anderson", "h": "HOA $550/yr", "x": "Pool, Cabana, Park, Pickleball, Tennis", "homes": [["194 Kayfield Farms Dr", "Davidson", 474900, "5", "3", "3,051", "2 Car", "3-Car Garage, Lux Bath, Designer Kitchen, Quartz, Covered Porch, Fireplace", 1], ["404 Ladybug Ln", "Charleston", 524900, "5", "4", "3,796", "2 Car", "Lux Bath, Designer Kitchen, Quartz, Office, Informal Dining, Loft, Fireplace, Jack & Jill Bath", 1], ["210 Kayfield Farms Dr", "Raleigh", 474900, "4", "3.5", "2,867", "3 Car", "3-Car Garage, Lux Shower, Designer Kitchen, Quartz, Covered Porch, Office, Loft, Fireplace, Jack & Jill Bath", 0]]}, {"n": "Bellevue Townhomes", "c": "Greenville", "h": "HOA $200/mo", "x": "", "homes": [["211 Toal Ct", "Cary", 244500, "3", "2.5", "1,909", "1 Car", "Shower, Granite", 1], ["219 Toal Ct", "Ashland", 250000, "3", "2.5", "1,817", "1 Car", "Shower, Granite", 1], ["205 Toal Ct", "Cary", 242000, "3", "2.5", "1,909", "1 Car", "Shower, Granite", 0], ["215 Toal Ct", "Cary", 245500, "3", "2.5", "1,909", "1 Car", "Shower, Granite", 0], ["221 Toal Ct", "Cary", 262500, "3", "2.5", "1,909", "1 Car", "Shower, Granite", 0]]}, {"n": "Craigstone Townhomes", "c": "Spartanburg", "h": "HOA $145/mo", "x": "", "homes": [["112 Brayden Run", "Bristol", 225000, "3", "2.5", "1,732", "1 Car", "Shower, Granite", 1], ["110 Brayden Run", "Bristol", 252500, "3", "2.5", "1,732", "1 Car", "Shower, Granite", 1], ["120 Brayden Run", "Bristol", 281500, "3", "2.5", "1,732", "1 Car", "Shower, Granite", 1], ["118 Brayden Run", "Cary", 293500, "3", "2.5", "1,909", "1 Car", "Shower, Granite, Covered Porch", 1], ["122 Brayden Run", "Cary", 295000, "3", "2.5", "1,944", "1 Car", "Shower, Granite, Covered Porch", 1], ["114 Brayden Run", "Cary", 265000, "3", "2.5", "1,909", "1 Car", "Shower, Granite, Covered Porch", 0]]}, {"n": "Riverbrooke Townhomes", "c": "Simpsonville", "h": "HOA $130/mo", "x": "", "homes": [["613 Autumn Lake Rd", "Ashland", 245000, "3", "2.5", "1,817", "1 Car", "Shower, Granite", 1], ["603 Autumn Lake Rd", "Ashland", 249900, "3", "2.5", "1,817", "1 Car", "5-Piece Bath, Granite", 1], ["605 Autumn Lake Rd", "Ashland", 270000, "3", "2.5", "1,817", "1 Car", "Shower, Granite", 1], ["303 Dunlea Way", "Ashland", 270000, "3", "2.5", "1,817", "1 Car", "Shower, Granite", 1], ["211 Dunlea Way", "Ashland", 250000, "3", "2.5", "1,817", "1 Car", "Shower, Granite", 0], ["301 Dunlea Way", "Cary", 289500, "3", "2.5", "1,904", "1 Car", "Shower, Quartz, Covered Porch", 0]]}];
-const L=["Address","Plan","Price","Beds / baths","Approx. sq ft","Garage","Status"];
+const L=["Address","Plan","Price","Beds / baths","Approx. sq ft","Garage",""];
 const money=v=>"$"+v.toLocaleString("en-US");
 const nav=document.getElementById("filters"),list=document.getElementById("list");
-let pick="All";const names=["All",...C.map(c=>c.n)];
+let pick="All";const names=["All","Ready now",...C.map(c=>c.n)];
 const drawNav=()=>{nav.innerHTML=names.map(n=>`<button type="button" aria-pressed="${n===pick}">${n}</button>`).join('')};
-const draw=()=>{list.innerHTML=C.filter(c=>pick==="All"||c.n===pick).map(c=>`
+const draw=()=>{const R=pick==="Ready now";list.innerHTML=C.filter(c=>pick==="All"||R||c.n===pick).map(c=>({...c,homes:R?c.homes.filter(h=>h[8]):c.homes})).filter(c=>c.homes.length).map(c=>`
 <section class="comm"><h2>${c.n}</h2>
 <div class="meta"><span>${c.c}, SC</span><span>${c.h}</span>${c.x?`<span>${c.x}</span>`:''}</div>
 <table><thead><tr>${L.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>
-${c.homes.map(h=>`<tr><td class="addr"><b>${h[0]}</b><small>${h[7]}</small></td><td data-l="${L[1]}">${h[1]}</td><td class="price" data-l="${L[2]}"><b>${money(h[2])}</b></td><td data-l="${L[3]}">${h[3]} bd / ${h[4]} ba</td><td data-l="${L[4]}">${h[5]}</td><td data-l="${L[5]}">${h[6]}</td><td data-l="${L[6]}">${h[8]?'<span class="tag now">Ready now</span>':'<span class="tag soon">30–45 days</span>'}</td></tr>`).join('')}
+${c.homes.map(h=>`<tr><td class="addr"><b>${h[0]}</b><small>${h[7]}</small></td><td data-l="${L[1]}">${h[1]}</td><td class="price" data-l="${L[2]}"><b>${money(h[2])}</b></td><td data-l="${L[3]}">${h[3]} bd / ${h[4]} ba</td><td data-l="${L[4]}">${h[5]}</td><td data-l="${L[5]}">${h[6]}</td><td data-l="${L[6]}">${h[8]?'<span class="tag now">Ready now</span>':''}</td></tr>`).join('')}
 </tbody></table></section>`).join('')};
 nav.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pick=b.textContent;drawNav();draw()});
+document.getElementById("readyBtn").addEventListener("click",()=>{pick=pick==="Ready now"?"All":"Ready now";drawNav();draw();nav.scrollIntoView({behavior:"smooth"})});
 drawNav();draw();
 }
 </script>
