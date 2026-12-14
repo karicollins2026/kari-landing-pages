@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Payment calculator</title>
+<meta name="claude:search" content="A phone-friendly new home payment calculator. Pick a quick move-in home or price a to-be-built plan, then compare estimated monthly payments for FHA, conventional, VA and USDA loans, with taxes, insurance, HOA, binder deposits and down payment. Clean blue, white and cream app-style layout.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="/calculator-icon.png">
+<link rel="icon" href="/calculator-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calculator">
+<meta name="theme-color" content="#0000F8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5E9DA,#151515);--card:light-dark(#FFFFFF,#232323);--ink:light-dark(#111111,#F3F3F3);--soft:light-dark(#333333,#C9C9C9);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#E8DCCB,#353535);--blue:#0000F8;--blue-ink:light-dark(#0000F8,#8C8CFF);--field:light-dark(#FBF6EF,#1B1B1B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+h1{font-size:30px;line-height:1.05;margin:6px 2px 4px;font-weight:800;letter-spacing:-.01em}
+.sub{margin:0 2px 14px;color:var(--soft);font-size:14px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border-radius:14px;padding:4px;gap:4px;border:1px solid var(--line)}
+.seg button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:10px;min-height:44px;background:transparent;color:var(--ink);cursor:pointer;padding:4px 6px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-top:12px;border:1px solid var(--line)}
+label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select{width:100%;font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px 12px;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:32px}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue-ink);outline-offset:1px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.homeinfo{font-size:14px;color:var(--soft);margin:10px 0 0}
+.hero{background:var(--blue);color:#fff;border:0;padding:18px 16px 14px}
+.hero .lbl{font-size:14px;opacity:.9;margin:0}
+.hero .big{font-size:48px;font-weight:800;line-height:1.05;margin:2px 0 2px;letter-spacing:-.02em}
+.hero .lbl2{font-size:13px;opacity:.85;margin:0}
+.loans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.loans button{font:inherit;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;min-height:56px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.loans b{font-size:12px;font-weight:700}
+.loans span{font-size:13px;font-weight:500;opacity:.95}
+.loans button[aria-pressed=true]{background:#fff;color:#0000F8;border-color:#fff}
+.lines{margin:0;padding:0;list-style:none}
+.lines li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lines li:last-child{border-bottom:0}
+.lines li span:first-child{color:var(--soft)}
+.lines li span:last-child{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.lines li.tot{font-weight:700}
+.lines li.tot span{color:var(--ink);font-weight:800}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:4px 0 6px;background:var(--line)}
+.bar i{display:block;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--soft);margin-bottom:6px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+details.card{padding:0}
+details summary{list-style:none;cursor:pointer;padding:15px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-size:22px;font-weight:500;color:var(--blue-ink)}
+details[open] summary::after{content:"–"}
+details .in{padding:0 16px 16px}
+.flag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--field);border:1px solid var(--line);color:var(--soft);margin-top:10px}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.btn{font:inherit;font-weight:700;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:#111;color:#fff;border-color:#111}
+:root[data-theme=dark] .btn.pri{background:#fff;color:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:#fff;color:#111}}
+.fine{font-size:13px;color:var(--mute);margin:16px 4px 0;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:380px){.hero .big{font-size:40px}.loans b{font-size:11px}.loans span{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Payment calculator</h1>
+<p class="sub">Eastwood Upstate homes · estimates from your sales toolkit</p>
+
+<div class="seg" role="group" aria-label="Home type">
+  <button id="m-spec" data-mode="spec">Quick move-in</button>
+  <button id="m-tbb" data-mode="tbb">To be built</button>
+</div>
+
+<section class="card" id="spec-card">
+  <h2>The home</h2>
+  <label for="s-home">Pick a quick move-in home</label>
+  <select id="s-home"><option value="">Or type a price below</option></select>
+  <label for="s-price">Purchase price</label>
+  <input id="s-price" inputmode="numeric" data-money autocomplete="off">
+  <p class="homeinfo" id="s-info"></p>
+</section>
+
+<section class="card" id="tbb-card" hidden>
+  <h2>Sales office</h2>
+  <div class="row2">
+    <div><label for="t-com">Community</label><select id="t-com"></select></div>
+    <div><label for="t-plan">Floor plan</label><select id="t-plan"></select></div>
+  </div>
+  <label for="t-elev">Elevation</label>
+  <select id="t-elev"></select>
+  <div class="row2">
+    <div><label for="t-base">Base price</label><input id="t-base" inputmode="numeric" data-money></div>
+    <div><label for="t-lot">Lot premium</label><input id="t-lot" inputmode="numeric" data-money></div>
+  </div>
+  <div class="row2">
+    <div><label for="t-struct">Structural upgrades</label><input id="t-struct" inputmode="numeric" data-money></div>
+    <div><label for="t-design">Design Studio</label><input id="t-design" inputmode="numeric" data-money></div>
+  </div>
+  <p class="note" id="t-note">Base prices come from the TBB tab (dated Apr–Jul 2026). Use the current quoted base price. Design Studio starts at $0; add it when known.</p>
+  <ul class="lines" style="margin-top:8px"><li class="tot"><span>Est. total purchase price</span><span id="t-total"></span></li></ul>
+</section>
+
+<section class="card hero" aria-live="polite">
+  <p class="lbl" id="h-lbl">Est. monthly payment</p>
+  <p class="big" id="h-big">$0</p>
+  <p class="lbl2" id="h-lbl2"></p>
+  <div class="loans" id="loans"></div>
+</section>
+
+<section class="card">
+  <h2>Monthly breakdown</h2>
+  <div class="bar" id="bar"></div>
+  <div class="key" id="key"></div>
+  <ul class="lines" id="monthly"></ul>
+  <span class="flag" id="taxflag"></span>
+</section>
+
+<section class="card">
+  <h2>Cash up front</h2>
+  <ul class="lines" id="cash"></ul>
+  <p class="note">Deposits are shown apart from the loan down payment, not added twice. Credit toward the purchase follows the contract and lender. “Still needed” leaves out closing costs, prepaids and prorations.</p>
+</section>
+
+<details class="card" id="d-loan">
+  <summary id="loan-sum">Loan settings</summary>
+  <div class="in">
+    <div class="row2">
+      <div><label for="l-rate">Example rate (%)</label><input id="l-rate" inputmode="decimal"></div>
+      <div><label for="l-term">Term (years)</label><input id="l-term" inputmode="numeric"></div>
+    </div>
+    <div class="row2">
+      <div><label for="l-dp">Min. down (%)</label><input id="l-dp" inputmode="decimal"></div>
+      <div><label for="l-add">Extra down ($)</label><input id="l-add" inputmode="numeric" data-money></div>
+    </div>
+    <label for="l-mi">Monthly MI / PMI quote (optional)</label>
+    <input id="l-mi" inputmode="numeric" data-money placeholder="Uses planning % if blank">
+    <div id="va-box"><label for="l-va">VA use</label>
+      <select id="l-va"><option>First use</option><option>Subsequent use</option><option>Exempt</option></select></div>
+    <p class="note">Rates are editable examples, not lender offers. Down payment, extra down and MI quote apply to the loan you have selected.</p>
+  </div>
+</details>
+
+<details class="card" id="d-tax">
+  <summary>Property taxes</summary>
+  <div class="in">
+    <label>Tax method</label>
+    <div class="seg" role="group" aria-label="Tax method" id="taxm">
+      <button data-tm="Planning %">Planning %</button>
+      <button data-tm="District millage">District</button>
+      <button data-tm="Annual quote">Annual quote</button>
+    </div>
+    <div id="tx-plan"><label for="x-pct">Planning tax (%)</label><input id="x-pct" inputmode="decimal"></div>
+    <div id="tx-quote"><label for="x-quote">Annual tax quote ($)</label><input id="x-quote" inputmode="numeric" data-money></div>
+    <div id="tx-dist">
+      <div class="row2">
+        <div><label for="x-county">County</label><select id="x-county"></select></div>
+        <div><label for="x-legal">Legal residence (4%)?</label><select id="x-legal"><option>Yes</option><option>No</option></select></div>
+      </div>
+      <label for="x-prof">District / tax profile</label>
+      <select id="x-prof"></select>
+      <p class="note" id="x-info"></p>
+      <div class="row2">
+        <div><label for="x-mills">Total mills</label><input id="x-mills" inputmode="decimal"></div>
+        <div><label for="x-school">School relief mills</label><input id="x-school" inputmode="decimal"></div>
+      </div>
+      <div class="row2">
+        <div><label for="x-fees">Annual fees ($)</label><input id="x-fees" inputmode="numeric" data-money></div>
+        <div><label for="x-other">Other credits ($/yr)</label><input id="x-other" inputmode="numeric" data-money></div>
+      </div>
+      <p class="note">Mills fill in from the profile; type over them to override. Mills are entered like 285.2. Confirm the district by parcel.</p>
+    </div>
+  </div>
+</details>
+
+<details class="card" id="d-more">
+  <summary>Insurance, HOA &amp; deposits</summary>
+  <div class="in">
+    <div class="row2">
+      <div><label for="o-ins">Insurance (annual %)</label><input id="o-ins" inputmode="decimal"></div>
+      <div><label for="o-insq">Insurance quote ($/mo)</label><input id="o-insq" inputmode="numeric" data-money placeholder="Optional"></div>
+    </div>
+    <label for="o-hoa">HOA ($/month)</label>
+    <input id="o-hoa" inputmode="decimal">
+    <div class="row2">
+      <div><label for="o-bind" id="o-bind-l">Binder deposit (%)</label><input id="o-bind" inputmode="decimal"></div>
+      <div id="o-des-box"><label for="o-des">Design Studio deposit (%)</label><input id="o-des" inputmode="decimal"></div>
+    </div>
+    <label for="o-inc">Preferred lender incentive (%)</label>
+    <input id="o-inc" inputmode="decimal">
+    <p class="note">HOA fills in from the community when you pick a home. The lender incentive is a potential credit, not a closing-cost estimate.</p>
+  </div>
+</details>
+
+<div class="btns">
+  <button class="btn pri" id="copy">Copy summary</button>
+  <button class="btn" id="reset">Reset</button>
+</div>
+
+<p class="fine">Estimates only, not lender approval. Rates are editable examples, not current offers. MI and USDA annual fees use simple planning rates on the final loan; enter lender quotes when you have them. Taxes on Planning % are not county verified. Inventory and base prices are a snapshot of the sales toolkit sheet (Dec 2026), not live.</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const TAX={"t":[["Abbeville | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Anderson | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Cherokee | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Greenville | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Greenwood | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Laurens | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["McCormick | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Oconee | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Pickens | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Spartanburg | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Union | Custom","Enter parcel district values in blue cells on calculator",null,null,null,null,0],["Greenville | 005","Dunklin 36.6",285.2,141.2,0.0,0,1],["Greenville | 046","South Greenville 41.8",290.4,141.2,0.0,0,1],["Greenville | 048","South Greenville 41.8 Canterbury 5.1",295.5,141.2,0.0,0,1],["Greenville | 049","South Greenville 41.8 GGSD 15.2",305.6,141.2,0.0,0,1],["Greenville | 052","Canebrake 42.7",291.3,141.2,0.0,0,1],["Greenville | 065","0.3",248.9,141.2,0.0,0,1],["Greenville | 066","Greenville 27.4 0.3",276.3,141.2,0.0,0,1],["Greenville | 090","Piedmont 68.5 Piedmont Light 5.3 0.3",322.7,141.2,0.0,0,1],["Greenville | 091","Piedmont 68.5 0.3",317.4,141.2,0.0,0,1],["Greenville | 092","Piedmont 68.5 GGSD 15.2 0.3",332.6,141.2,0.0,0,1],["Greenville | 100","South Greenville 41.8 0.3",290.7,141.2,0.0,0,1],["Greenville | 101","South Greenville 41.8 GGSD 15.2 0.3",305.9,141.2,0.0,0,1],["Greenville | 105","Piedmont 68.5",317.1,141.2,0.0,0,1],["Greenville | 137","Pelham-Batesville 25.0",273.6,141.2,0.0,0,1],["Greenville | 145","Donaldson 84.8 0.3",333.7,141.2,0.0,0,1],["Greenville | 150","0.3",248.9,141.2,0.0,0,1],["Greenville | 151","Gantt 65.0 0.3",313.9,141.2,0.0,0,1],["Greenville | 153","Gantt 65.0 Chanticleer 15.0 GGSD 15.2 0.3",344.1,141.2,0.0,0,1],["Greenville | 155","Belmont 68.4 GGSD 15.2 0.3",332.5,141.2,0.0,0,1],["Greenville | 156","Gantt 65.0 GGSD 15.2 0.3",329.1,141.2,0.0,0,1],["Greenville | 158","Belmont 68.4 0.3",317.3,141.2,0.0,0,1],["Greenville | 163","0.3",248.9,141.2,0.0,0,1],["Greenville | 166","Parker 81.7 0.3",330.6,141.2,0.0,0,1],["Greenville | 186","Wade Hampton 49.2 GGSD 15.2 0.3",313.3,141.2,0.0,0,1],["Greenville | 187","Wade Hampton 49.2 GGSD 15.2 0.3",313.3,141.2,0.0,0,1],["Greenville | 190","Greer 111.0 0.3",359.9,141.2,0.0,0,1],["Greenville | 193","Boiling Springs 32.3 Brookfield 10.5 0.3",291.7,141.2,0.0,0,1],["Greenville | 194","Boiling Springs 32.3 Devenger 5.7 0.3",286.9,141.2,0.0,0,1],["Greenville | 195","Boiling Springs 32.3 0.3",281.2,141.2,0.0,0,1],["Greenville | 196","Boiling Springs 32.3 GGSD 15.2 0.3",296.4,141.2,0.0,0,1],["Greenville | 197","Boiling Springs 32.3 Devenger Point 3.3 0.3",284.5,141.2,0.0,0,1],["Greenville | 198","Greer 111.0 0.3",359.9,141.2,0.0,0,1],["Greenville | 200","Wade Hampton 49.2 0.3",298.1,141.2,0.0,0,1],["Greenville | 201","Wade Hampton 49.2 0.3",298.1,141.2,0.0,0,1],["Greenville | 203","Wade Hampton 49.2 0.3",298.1,141.2,0.0,0,1],["Greenville | 204","Wade Hampton 49.2 Brookfield 10.5 0.3",308.6,141.2,0.0,0,1],["Greenville | 206","Wade Hampton 49.2 GGSD 15.2 0.3",313.3,141.2,0.0,0,1],["Greenville | 207","Pelham-Batesville 25.0 0.3",273.9,141.2,0.0,0,1],["Greenville | 208","Wade Hampton 49.2 Devenger 5.7 0.3",303.8,141.2,0.0,0,1],["Greenville | 209","Wade Hampton 49.2 Ashwick 10.1 0.3",308.2,141.2,0.0,0,1],["Greenville | 210","Wade Hampton 49.2 Windstone 3.8 0.3",301.9,141.2,0.0,0,1],["Greenville | 212","Wade Hampton 49.2 0.3",298.1,141.2,0.0,0,1],["Greenville | 230","Parker 81.7 Sterling 9.6 GGSD 15.2 0.3",355.4,141.2,0.0,0,1],["Greenville | 233","Parker 81.7 Woodside 10.2 GGSD 15.2 0.3",356.0,141.2,0.0,0,1],["Greenville | 234","Parker 81.7 Buxton 10.6 GGSD 15.2 0.3",356.4,141.2,0.0,0,1],["Greenville | 235","Parker 81.7 GGSD 15.2 0.3",345.8,141.2,0.0,0,1],["Greenville | 236","Parker 81.7 Monaghan 13.6 GGSD 15.2 0.3",359.4,141.2,0.0,0,1],["Greenville | 237","Parker 81.7 Freetown 12.2 GGSD 15.2 0.3",358.0,141.2,0.0,0,1],["Greenville | 238","Parker 81.7 Dunean 5.8 GGSD 15.2 0.3",351.6,141.2,0.0,0,1],["Greenville | 239","Parker 81.7 City View Lights 9.5 GGSD 15.2 0.3",355.3,141.2,0.0,0,1],["Greenville | 259","Wade Hampton 49.2 GGSD 15.2 0.3",313.3,141.2,0.0,0,1],["Greenville | 260","Taylors 80.9 GGSD 15.2 0.3",345.0,141.2,0.0,0,1],["Greenville | 266","0.3",248.9,141.2,0.0,0,1],["Greenville | 271","Wade Hampton 49.2 GGSD 15.2 0.3",313.3,141.2,0.0,0,1],["Greenville | 272","Piedmont Park 64.1 Linkside 4.4 0.3",317.4,141.2,0.0,0,1],["Greenville | 275","Taylors 80.9 Old Mill Estates 10.0 0.3",339.8,141.2,0.0,0,1],["Greenville | 276","Taylors 80.9 0.3",329.8,141.2,0.0,0,1],["Greenville | 277","Piedmont Park 64.1 GGSD 15.2 0.3",328.2,141.2,0.0,0,1],["Greenville | 278","Taylors 80.9 0.3",329.8,141.2,0.0,0,1],["Greenville | 279","Piedmont Park 64.1 0.3",313.0,141.2,0.0,0,1],["Greenville | 280","0.3",248.9,141.2,0.0,0,1],["Greenville | 281","Berea 72.8 0.3",321.7,141.2,0.0,0,1],["Greenville | 283","Greer 24.1 0.3",273.0,141.2,0.0,0,1],["Greenville | 285","Greer 111.0 0.3",359.9,141.2,0.0,0,1],["Greenville | 288","Greer 111.0 0.3",359.9,141.2,0.0,0,1],["Greenville | 289","Lake Cunningham 37.9 0.3",286.8,141.2,0.0,0,1],["Greenville | 290","0.3",248.9,141.2,0.0,0,1],["Greenville | 291","Pelham-Batesville 25.0 0.3",273.9,141.2,0.0,0,1],["Greenville | 295","0.3",248.9,141.2,0.0,0,1],["Greenville | 297","GGSD 15.2 0.3",264.1,141.2,0.0,0,1],["Greenville | 302","Parker 81.7 0.3",330.6,141.2,0.0,0,1],["Greenville | 308","Berea 72.8 GGSD 15.2 0.3",336.9,141.2,0.0,0,1],["Greenville | 311","Duncan Chapel 46.6 GGSD 15.2 0.3",310.7,141.2,0.0,0,1],["Greenville | 312","Duncan Chapel 46.6 0.3",295.5,141.2,0.0,0,1],["Greenville | 316","Lake Cunningham 37.9",286.5,141.2,0.0,0,1],["Greenville | 317","Gowensville 37.3",285.9,141.2,0.0,0,1],["Greenville | 351","Tigerville 41.0",289.6,141.2,0.0,0,1],["Greenville | 352","Glassy Mountain 28.0",276.6,141.2,0.0,0,1],["Greenville | 354","River Falls 23.6",272.2,141.2,0.0,0,1],["Greenville | 355","County / school only",248.6,141.2,0.0,0,1],["Greenville | 356","North Greenville 40.5",289.1,141.2,0.0,0,1],["Greenville | 358","Piedmont Park 64.1",312.7,141.2,0.0,0,1],["Greenville | 359","Berea 72.8",321.4,141.2,0.0,0,1],["Greenville | 360","Caesars Head 24.7",273.3,141.2,0.0,0,1],["Greenville | 366","Travelers Rest 82.9 0.3",331.8,141.2,0.0,0,1],["Greenville | 367","North Greenville 40.5 0.3",289.4,141.2,0.0,0,1],["Greenville | 371","Slater-Marietta 38.0",286.6,141.2,0.0,0,1],["Greenville | 373","Slater-Marietta 38.0",286.6,141.2,0.0,0,1],["Greenville | 375","Slater-Marietta 38.0 Marietta Water 5.8 0.3",292.7,141.2,0.0,0,1],["Greenville | 376","Slater-Marietta 38.0 0.3",286.9,141.2,0.0,0,1],["Greenville | 377","Slater-Marietta 38.0 0.3",286.9,141.2,0.0,0,1],["Greenville | 399","Slater-Marietta 38.0 Marietta Water 5.8 0.3",292.7,141.2,0.0,0,1],["Greenville | 500","Greenville 81.4 0.3",330.3,141.2,0.0,0,1],["Greenville | 501","Greenville 81.4 0.3",330.3,141.2,0.0,0,1],["Greenville | 502","Greenville 81.4 0.3",330.3,141.2,0.0,0,1],["Greenville | 511","Greenville 81.4 0.3",330.3,141.2,0.0,0,1],["Greenville | 512","Greenville 81.4 0.3",330.3,141.2,0.0,0,1],["Greenville | 515","Greenville 81.4 0.3",330.3,141.2,0.0,0,1],["Greenville | 516","Greenville 81.4 0.3",330.3,141.2,0.0,0,1],["Greenville | 517","Greenville 81.4 0.3",330.3,141.2,0.0,0,1],["Greenville | 696","Fountain Inn 36.8",285.4,141.2,0.0,0,1],["Greenville | 697","Fountain Inn 36.8 0.3",285.7,141.2,0.0,0,1],["Greenville | 699","Fountain Inn 68.7 0.3",317.6,141.2,0.0,0,1],["Greenville | 790","Mauldin 27.6 0.3",276.5,141.2,0.0,0,1],["Greenville | 794","Mauldin 53.7 0.3",302.6,141.2,0.0,0,1],["Greenville | 795","Mauldin 53.7 0.3",302.6,141.2,0.0,0,1],["Greenville | 796","Mauldin 53.7 0.3",302.6,141.2,0.0,0,1],["Greenville | 797","Mauldin 53.7 0.3",302.6,141.2,0.0,0,1],["Greenville | 799","Mauldin 53.7 0.3",302.6,141.2,0.0,0,1],["Greenville | 890","Clear Spring 32.6 0.3",281.5,141.2,0.0,0,1],["Greenville | 892","Clear Spring 32.6",281.2,141.2,0.0,0,1],["Greenville | 893","Simpsonville 36.4",285.0,141.2,0.0,0,1],["Greenville | 897","Simpsonville 36.4 0.3",285.3,141.2,0.0,0,1],["Greenville | 899","Simpsonville 55.4 0.3",304.3,141.2,0.0,0,1],["Anderson | 001","Unincorporated school district 1; no special watershed / service district",360.74,215.34,0.0,110.0,2],["Anderson | 002","Unincorporated school district 2; no special watershed / service district",363.79,243.39,0.0,110.0,2],["Anderson | 003","Unincorporated school district 3; no special watershed / service district",344.66,207.26,0.0,110.0,2],["Anderson | 004","Unincorporated school district 4; no special watershed / service district",315.42,176.02,0.0,110.0,2],["Anderson | 005","Unincorporated school district 5; no special watershed / service district",317.48,206.08,0.0,110.0,2],["Pickens | County only","Unincorporated, no additional special district",243.0,104.8,0.001066,0,3],["Spartanburg | 1CBF","Outside town limits; county tax code 1CBF",391.4,217.2,0.0,0,4],["Spartanburg | 1GOF","Outside town limits; county tax code 1GOF",406.0,217.2,0.0,0,4],["Spartanburg | 1HSF","Outside town limits; county tax code 1HSF",405.2,217.2,0.0,0,4],["Spartanburg | 1ICF","Outside town limits; county tax code 1ICF",389.5,217.2,0.0,0,4],["Spartanburg | 1IW","Outside town limits; county tax code 1IW",368.7,217.2,0.0,0,4],["Spartanburg | 1IWCBF","Outside town limits; county tax code 1IWCBF",391.4,217.2,0.0,0,4],["Spartanburg | 1IWHSF","Outside town limits; county tax code 1IWHSF",405.2,217.2,0.0,0,4],["Spartanburg | 1IWICF","Outside town limits; county tax code 1IWICF",389.5,217.2,0.0,0,4],["Spartanburg | 1IWINF","Outside town limits; county tax code 1IWINF",372.1,217.2,0.0,0,4],["Spartanburg | 1IWLCF","Outside town limits; county tax code 1IWLCF",414.6,217.2,0.0,0,4],["Spartanburg | 1IWNSF","Outside town limits; county tax code 1IWNSF",399.7,217.2,0.0,0,4],["Spartanburg | 1LCF","Outside town limits; county tax code 1LCF",414.6,217.2,0.0,0,4],["Spartanburg | 1LWCSF","Outside town limits; county tax code 1LWCSF",389.0,217.2,0.0,0,4],["Spartanburg | 1LWNPF","Outside town limits; county tax code 1LWNPF",388.7,217.2,0.0,0,4],["Spartanburg | 1NPF","Outside town limits; county tax code 1NPF",388.7,217.2,0.0,0,4],["Spartanburg | 1SSICF","Outside town limits; county tax code 1SSICF",398.1,217.2,0.0,0,4],["Spartanburg | 1SSIWICF","Outside town limits; county tax code 1SSIWICF",398.1,217.2,0.0,0,4],["Spartanburg | 1SSIWNSF","Outside town limits; county tax code 1SSIWNSF",408.3,217.2,0.0,0,4],["Spartanburg | 1SSLCF","Outside town limits; county tax code 1SSLCF",423.2,217.2,0.0,0,4],["Spartanburg | 1SSNPF","Outside town limits; county tax code 1SSNPF",397.3,217.2,0.0,0,4],["Spartanburg | 2BSF","Outside town limits; county tax code 2BSF",340.0,194.1,0.0,0,4],["Spartanburg | 2CCF","Outside town limits; county tax code 2CCF",343.8,194.1,0.0,0,4],["Spartanburg | 2CKF","Outside town limits; county tax code 2CKF",361.8,194.1,0.0,0,4],["Spartanburg | 2CSF","Outside town limits; county tax code 2CSF",346.9,194.1,0.0,0,4],["Spartanburg | 2IWICF","Outside town limits; county tax code 2IWICF",347.4,194.1,0.0,0,4],["Spartanburg | 2IWNSF","Outside town limits; county tax code 2IWNSF",357.6,194.1,0.0,0,4],["Spartanburg | 2LWCCF","Outside town limits; county tax code 2LWCCF",343.8,194.1,0.0,0,4],["Spartanburg | 2LWCKF","Outside town limits; county tax code 2LWCKF",361.8,194.1,0.0,0,4],["Spartanburg | 2LWCSF","Outside town limits; county tax code 2LWCSF",346.9,194.1,0.0,0,4],["Spartanburg | 2LWMF","Outside town limits; county tax code 2LWMF",356.6,194.1,0.0,0,4],["Spartanburg | 2LWNPF","Outside town limits; county tax code 2LWNPF",346.6,194.1,0.0,0,4],["Spartanburg | 2MF","Outside town limits; county tax code 2MF",356.6,194.1,0.0,0,4],["Spartanburg | 2NPF","Outside town limits; county tax code 2NPF",346.6,194.1,0.0,0,4],["Spartanburg | 2NSF","Outside town limits; county tax code 2NSF",357.6,194.1,0.0,0,4],["Spartanburg | 2SSBSF","Outside town limits; county tax code 2SSBSF",348.6,194.1,0.0,0,4],["Spartanburg | 2SSCKF","Outside town limits; county tax code 2SSCKF",370.4,194.1,0.0,0,4],["Spartanburg | 2SSIWBSF","Outside town limits; county tax code 2SSIWBSF",348.6,194.1,0.0,0,4],["Spartanburg | 2SSIWICF","Outside town limits; county tax code 2SSIWICF",356.0,194.1,0.0,0,4],["Spartanburg | 2SSIWNSF","Outside town limits; county tax code 2SSIWNSF",366.2,194.1,0.0,0,4],["Spartanburg | 2SSLWCCB","Outside town limits; county tax code 2SSLWCCB",351.5,194.1,0.0,0,4],["Spartanburg | 2SSLWCCF","Outside town limits; county tax code 2SSLWCCF",352.4,194.1,0.0,0,4],["Spartanburg | 2SSLWCKF","Outside town limits; county tax code 2SSLWCKF",370.4,194.1,0.0,0,4],["Spartanburg | 2SSLWNPF","Outside town limits; county tax code 2SSLWNPF",355.2,194.1,0.0,0,4],["Spartanburg | 2SSMWNS","Outside town limits; county tax code 2SSMWNS",432.1,194.1,0.0,0,4],["Spartanburg | 2SSNPF","Outside town limits; county tax code 2SSNPF",355.2,194.1,0.0,0,4],["Spartanburg | 2SSNSF","Outside town limits; county tax code 2SSNSF",366.2,194.1,0.0,0,4],["Spartanburg | 2SSWAF","Outside town limits; county tax code 2SSWAF",357.6,194.1,0.0,0,4],["Spartanburg | 3CAF","Outside town limits; county tax code 3CAF",426.1,253.8,0.0,0,4],["Spartanburg | 3CKF","Outside town limits; county tax code 3CKF",423.3,253.8,0.0,0,4],["Spartanburg | 3CPF","Outside town limits; county tax code 3CPF",416.3,253.8,0.0,0,4],["Spartanburg | 3DF","Outside town limits; county tax code 3DF",428.1,253.8,0.0,0,4],["Spartanburg | 3GF","Outside town limits; county tax code 3GF",418.1,253.8,0.0,0,4],["Spartanburg | 3LWCKF","Outside town limits; county tax code 3LWCKF",423.3,253.8,0.0,0,4],["Spartanburg | 3MF","Outside town limits; county tax code 3MF",418.1,253.8,0.0,0,4],["Spartanburg | 3PF","Outside town limits; county tax code 3PF",408.1,253.8,0.0,0,4],["Spartanburg | 3RF","Outside town limits; county tax code 3RF",426.6,253.8,0.0,0,4],["Spartanburg | 3SS","Outside town limits; county tax code 3SS",396.7,253.8,0.0,0,4],["Spartanburg | 3SSCAF","Outside town limits; county tax code 3SSCAF",434.7,253.8,0.0,0,4],["Spartanburg | 3SSCKF","Outside town limits; county tax code 3SSCKF",431.9,253.8,0.0,0,4],["Spartanburg | 3SSCPF","Outside town limits; county tax code 3SSCPF",424.9,253.8,0.0,0,4],["Spartanburg | 3SSDF","Outside town limits; county tax code 3SSDF",436.7,253.8,0.0,0,4],["Spartanburg | 3SSGF","Outside town limits; county tax code 3SSGF",426.7,253.8,0.0,0,4],["Spartanburg | 3SSLWCKF","Outside town limits; county tax code 3SSLWCKF",431.9,253.8,0.0,0,4],["Spartanburg | 3SSMF","Outside town limits; county tax code 3SSMF",426.7,253.8,0.0,0,4],["Spartanburg | 3SSPF","Outside town limits; county tax code 3SSPF",416.7,253.8,0.0,0,4],["Spartanburg | 3SSRF","Outside town limits; county tax code 3SSRF",435.2,253.8,0.0,0,4],["Spartanburg | 3SSWAF","Outside town limits; county tax code 3SSWAF",419.1,253.8,0.0,0,4],["Spartanburg | 3WAF","Outside town limits; county tax code 3WAF",410.5,253.8,0.0,0,4],["Spartanburg | 4GSF","Outside town limits; county tax code 4GSF",350.9,215.9,0.0,0,4],["Spartanburg | 4PBF","Outside town limits; county tax code 4PBF",360.9,215.9,0.0,0,4],["Spartanburg | 4PSF","Outside town limits; county tax code 4PSF",355.1,215.9,0.0,0,4],["Spartanburg | 4REF","Outside town limits; county tax code 4REF",355.5,215.9,0.0,0,4],["Spartanburg | 4SSPSF","Outside town limits; county tax code 4SSPSF",363.7,215.9,0.0,0,4],["Spartanburg | 4SSREF","Outside town limits; county tax code 4SSREF",364.1,215.9,0.0,0,4],["Spartanburg | 4SSWWPSF","Outside town limits; county tax code 4SSWWPSF",373.7,215.9,0.0,0,4],["Spartanburg | 4SSWWREF","Outside town limits; county tax code 4SSWWREF",374.1,215.9,0.0,0,4],["Spartanburg | 4SSWWTAF","Outside town limits; county tax code 4SSWWTAF",383.6,215.9,0.0,0,4],["Spartanburg | 4TAF","Outside town limits; county tax code 4TAF",365.0,215.9,0.0,0,4],["Spartanburg | 4WWPBF","Outside town limits; county tax code 4WWPBF",370.9,215.9,0.0,0,4],["Spartanburg | 4WWPSF","Outside town limits; county tax code 4WWPSF",365.1,215.9,0.0,0,4],["Spartanburg | 4WWREF","Outside town limits; county tax code 4WWREF",365.5,215.9,0.0,0,4],["Spartanburg | 4WWTAF","Outside town limits; county tax code 4WWTAF",375.0,215.9,0.0,0,4],["Spartanburg | 5","Outside town limits; county tax code 5",311.2,201.1,0.0,0,4],["Spartanburg | 5DUF","Outside town limits; county tax code 5DUF",325.1,201.1,0.0,0,4],["Spartanburg | 5EGF","Outside town limits; county tax code 5EGF",348.0,201.1,0.0,0,4],["Spartanburg | 5HSF","Outside town limits; county tax code 5HSF",347.7,201.1,0.0,0,4],["Spartanburg | 5NSF","Outside town limits; county tax code 5NSF",342.2,201.1,0.0,0,4],["Spartanburg | 5PBF","Outside town limits; county tax code 5PBF",336.2,201.1,0.0,0,4],["Spartanburg | 5PSF","Outside town limits; county tax code 5PSF",330.4,201.1,0.0,0,4],["Spartanburg | 5REF","Outside town limits; county tax code 5REF",330.8,201.1,0.0,0,4],["Spartanburg | 5SF","Outside town limits; county tax code 5SF",345.2,201.1,0.0,0,4],["Spartanburg | 5SSPSF","Outside town limits; county tax code 5SSPSF",339.0,201.1,0.0,0,4],["Spartanburg | 5SSREF","Outside town limits; county tax code 5SSREF",339.4,201.1,0.0,0,4],["Spartanburg | 5SSSWNSF","Outside town limits; county tax code 5SSSWNSF",361.8,201.1,0.0,0,4],["Spartanburg | 5SSSWPSD","Outside town limits; county tax code 5SSSWPSD",349.1,201.1,0.0,0,4],["Spartanburg | 5SSSWPSF","Outside town limits; county tax code 5SSSWPSF",350.0,201.1,0.0,0,4],["Spartanburg | 5SSSWPSI","Outside town limits; county tax code 5SSSWPSI",349.1,201.1,0.0,0,4],["Spartanburg | 5SSSWPST","Outside town limits; county tax code 5SSSWPST",364.3,201.1,0.0,0,4],["Spartanburg | 5SSSWRED","Outside town limits; county tax code 5SSSWRED",349.5,201.1,0.0,0,4],["Spartanburg | 5SSSWREF","Outside town limits; county tax code 5SSSWREF",350.4,201.1,0.0,0,4],["Spartanburg | 5SSSWRER","Outside town limits; county tax code 5SSSWRER",349.5,201.1,0.0,0,4],["Spartanburg | 5SSSWSF","Outside town limits; county tax code 5SSSWSF",364.8,201.1,0.0,0,4],["Spartanburg | 5SSSWSFI","Outside town limits; county tax code 5SSSWSFI",363.9,201.1,0.0,0,4],["Spartanburg | 5SSSWWF","Outside town limits; county tax code 5SSSWWF",362.8,201.1,0.0,0,4],["Spartanburg | 5SSWF","Outside town limits; county tax code 5SSWF",351.8,201.1,0.0,0,4],["Spartanburg | 5SW","Outside town limits; county tax code 5SW",322.2,201.1,0.0,0,4],["Spartanburg | 5SWDUF","Outside town limits; county tax code 5SWDUF",336.1,201.1,0.0,0,4],["Spartanburg | 5SWNSF","Outside town limits; county tax code 5SWNSF",353.2,201.1,0.0,0,4],["Spartanburg | 5SWPBF","Outside town limits; county tax code 5SWPBF",347.2,201.1,0.0,0,4],["Spartanburg | 5SWPSF","Outside town limits; county tax code 5SWPSF",341.4,201.1,0.0,0,4],["Spartanburg | 5SWREF","Outside town limits; county tax code 5SWREF",341.8,201.1,0.0,0,4],["Spartanburg | 5SWSF","Outside town limits; county tax code 5SWSF",356.2,201.1,0.0,0,4],["Spartanburg | 5SWTR","Outside town limits; county tax code 5SWTR",347.2,201.1,0.0,0,4],["Spartanburg | 5TR","Outside town limits; county tax code 5TR",336.2,201.1,0.0,0,4],["Spartanburg | 6GSF","Outside town limits; county tax code 6GSF",328.8,189.1,0.0,0,4],["Spartanburg | 6ICF","Outside town limits; county tax code 6ICF",334.6,189.1,0.0,0,4],["Spartanburg | 6IWICF","Outside town limits; county tax code 6IWICF",334.6,189.1,0.0,0,4],["Spartanburg | 6IWNSF","Outside town limits; county tax code 6IWNSF",344.8,189.1,0.0,0,4],["Spartanburg | 6NSF","Outside town limits; county tax code 6NSF",344.8,189.1,0.0,0,4],["Spartanburg | 6PSF","Outside town limits; county tax code 6PSF",333.0,189.1,0.0,0,4],["Spartanburg | 6RF","Outside town limits; county tax code 6RF",352.3,189.1,0.0,0,4],["Spartanburg | 6SS","Outside town limits; county tax code 6SS",322.4,189.1,0.0,0,4],["Spartanburg | 6SSHF","Outside town limits; county tax code 6SSHF",389.4,189.1,0.0,0,4],["Spartanburg | 6SSIWNSF","Outside town limits; county tax code 6SSIWNSF",353.4,189.1,0.0,0,4],["Spartanburg | 6SSMWHF","Outside town limits; county tax code 6SSMWHF",455.3,189.1,0.0,0,4],["Spartanburg | 6SSMWNS","Outside town limits; county tax code 6SSMWNS",419.3,189.1,0.0,0,4],["Spartanburg | 6SSNSF","Outside town limits; county tax code 6SSNSF",353.4,189.1,0.0,0,4],["Spartanburg | 6SSPSF","Outside town limits; county tax code 6SSPSF",341.6,189.1,0.0,0,4],["Spartanburg | 6SSRF","Outside town limits; county tax code 6SSRF",360.9,189.1,0.0,0,4],["Spartanburg | 6SSSW","Outside town limits; county tax code 6SSSW",333.4,189.1,0.0,0,4],["Spartanburg | 6SSSWNSF","Outside town limits; county tax code 6SSSWNSF",364.4,189.1,0.0,0,4],["Spartanburg | 6SSSWPSF","Outside town limits; county tax code 6SSSWPSF",352.6,189.1,0.0,0,4],["Spartanburg | 6SSSWUCF","Outside town limits; county tax code 6SSSWUCF",357.1,189.1,0.0,0,4],["Spartanburg | 6SSSWWF","Outside town limits; county tax code 6SSSWWF",365.4,189.1,0.0,0,4],["Spartanburg | 6SSUCF","Outside town limits; county tax code 6SSUCF",346.1,189.1,0.0,0,4],["Spartanburg | 6SSWF","Outside town limits; county tax code 6SSWF",354.4,189.1,0.0,0,4],["Spartanburg | 6SSWWPSF","Outside town limits; county tax code 6SSWWPSF",351.6,189.1,0.0,0,4],["Spartanburg | 6SSWWRF","Outside town limits; county tax code 6SSWWRF",370.9,189.1,0.0,0,4],["Spartanburg | 6SWNSF","Outside town limits; county tax code 6SWNSF",355.8,189.1,0.0,0,4],["Spartanburg | 6WF","Outside town limits; county tax code 6WF",345.8,189.1,0.0,0,4],["Spartanburg | 6WW","Outside town limits; county tax code 6WW",323.8,189.1,0.0,0,4],["Spartanburg | 6WWGSF","Outside town limits; county tax code 6WWGSF",338.8,189.1,0.0,0,4],["Spartanburg | 6WWPSF","Outside town limits; county tax code 6WWPSF",343.0,189.1,0.0,0,4],["Spartanburg | 6WWRF","Outside town limits; county tax code 6WWRF",362.3,189.1,0.0,0,4],["Spartanburg | 7CAF","Outside town limits; county tax code 7CAF",419.2,220.7,0.0,0,4],["Spartanburg | 7DF","Outside town limits; county tax code 7DF",421.2,220.7,0.0,0,4],["Spartanburg | 7GF","Outside town limits; county tax code 7GF",411.2,220.7,0.0,0,4],["Spartanburg | 7RF","Outside town limits; county tax code 7RF",419.7,220.7,0.0,0,4],["Spartanburg | 7SS","Outside town limits; county tax code 7SS",389.8,220.7,0.0,0,4],["Spartanburg | 7SSCAF","Outside town limits; county tax code 7SSCAF",427.8,220.7,0.0,0,4],["Spartanburg | 7SSCKF","Outside town limits; county tax code 7SSCKF",425.0,220.7,0.0,0,4],["Spartanburg | 7SSDCF","Outside town limits; county tax code 7SSDCF",419.8,220.7,0.0,0,4],["Spartanburg | 7SSDF","Outside town limits; county tax code 7SSDF",429.8,220.7,0.0,0,4],["Spartanburg | 7SSGF","Outside town limits; county tax code 7SSGF",419.8,220.7,0.0,0,4],["Spartanburg | 7SSHF","Outside town limits; county tax code 7SSHF",456.8,220.7,0.0,0,4],["Spartanburg | 7SSLWCKF","Outside town limits; county tax code 7SSLWCKF",425.0,220.7,0.0,0,4],["Spartanburg | 7SSLWWAF","Outside town limits; county tax code 7SSLWWAF",412.2,220.7,0.0,0,4],["Spartanburg | 7SSRF","Outside town limits; county tax code 7SSRF",428.3,220.7,0.0,0,4],["Spartanburg | 7SSUCF","Outside town limits; county tax code 7SSUCF",413.5,220.7,0.0,0,4],["Spartanburg | 7SSWAF","Outside town limits; county tax code 7SSWAF",412.2,220.7,0.0,0,4],["Spartanburg | 7SSWF","Outside town limits; county tax code 7SSWF",421.8,220.7,0.0,0,4],["Spartanburg | 7SSWWRF","Outside town limits; county tax code 7SSWWRF",438.3,220.7,0.0,0,4],["Spartanburg | 7WAF","Outside town limits; county tax code 7WAF",403.6,220.7,0.0,0,4],["Spartanburg | 9","Outside town limits; county tax code 9",267.2,141.2,0.0,0,4],["Spartanburg | 9EGF","Outside town limits; county tax code 9EGF",304.0,141.2,0.0,0,4],["Spartanburg | 9PBF","Outside town limits; county tax code 9PBF",292.2,141.2,0.0,0,4],["Spartanburg | 9SWTR","Outside town limits; county tax code 9SWTR",303.2,141.2,0.0,0,4],["Spartanburg | 9SWTRLHS","Outside town limits; county tax code 9SWTRLHS",310.1,141.2,0.0,0,4],["Spartanburg | 9TRF","Outside town limits; county tax code 9TRF",292.2,141.2,0.0,0,4],["Spartanburg | 9TRLHS","Outside town limits; county tax code 9TRLHS",299.1,141.2,0.0,0,4],["Spartanburg | 1 A","Inside town limits; full district + town code 1 A",443.4,217.2,0.0,0,5],["Spartanburg | 1CBF A","Inside town limits; full district + town code 1CBF A",466.1,217.2,0.0,0,5],["Spartanburg | 1IW A","Inside town limits; full district + town code 1IW A",443.4,217.2,0.0,0,5],["Spartanburg | 1IWCBF A","Inside town limits; full district + town code 1IWCBF A",466.1,217.2,0.0,0,5],["Spartanburg | 2SSLWCCB B","Inside town limits; full district + town code 2SSLWCCB B",499.5,194.1,0.0,0,5],["Spartanburg | 3 C","Inside town limits; full district + town code 3 C",495.7,253.8,0.0,0,5],["Spartanburg | 3SS C","Inside town limits; full district + town code 3SS C",504.3,253.8,0.0,0,5],["Spartanburg | 5 D","Inside town limits; full district + town code 5 D",398.8,201.1,0.0,0,5],["Spartanburg | 5DUF D","Inside town limits; full district + town code 5DUF D",412.7,201.1,0.0,0,5],["Spartanburg | 5SSSW D","Inside town limits; full district + town code 5SSSW D",418.4,201.1,0.0,0,5],["Spartanburg | 5SSSWPSF D","Inside town limits; full district + town code 5SSSWPSF D",437.6,201.1,0.0,0,5],["Spartanburg | 5SSSWREF D","Inside town limits; full district + town code 5SSSWREF D",438.0,201.1,0.0,0,5],["Spartanburg | 5SW D","Inside town limits; full district + town code 5SW D",409.8,201.1,0.0,0,5],["Spartanburg | 5SWDUF D","Inside town limits; full district + town code 5SWDUF D",423.7,201.1,0.0,0,5],["Spartanburg | 5SWPSF D","Inside town limits; full district + town code 5SWPSF D",429.0,201.1,0.0,0,5],["Spartanburg | 5SWREF D","Inside town limits; full district + town code 5SWREF D",429.4,201.1,0.0,0,5],["Spartanburg | 5SWSF D","Inside town limits; full district + town code 5SWSF D",443.8,201.1,0.0,0,5],["Spartanburg | 5SWTR V","Inside town limits; full district + town code 5SWTR V",434.8,201.1,0.0,0,5],["Spartanburg | 5TR D","Inside town limits; full district + town code 5TR D",423.8,201.1,0.0,0,5],["Spartanburg | 5TR V","Inside town limits; full district + town code 5TR V",423.8,201.1,0.0,0,5],["Spartanburg | 5 L","Inside town limits; full district + town code 5 L",414.0,201.1,0.0,0,5],["Spartanburg | 5DUF L","Inside town limits; full district + town code 5DUF L",427.9,201.1,0.0,0,5],["Spartanburg | 5EGF L","Inside town limits; full district + town code 5EGF L",450.8,201.1,0.0,0,5],["Spartanburg | 5REF L","Inside town limits; full district + town code 5REF L",433.6,201.1,0.0,0,5],["Spartanburg | 5SSSW L","Inside town limits; full district + town code 5SSSW L",433.6,201.1,0.0,0,5],["Spartanburg | 5SW L","Inside town limits; full district + town code 5SW L",425.0,201.1,0.0,0,5],["Spartanburg | 5SWDUF L","Inside town limits; full district + town code 5SWDUF L",438.9,201.1,0.0,0,5],["Spartanburg | 5SWREF L","Inside town limits; full district + town code 5SWREF L",444.6,201.1,0.0,0,5],["Spartanburg | 5SWTR Q","Inside town limits; full district + town code 5SWTR Q",425.0,201.1,0.0,0,5],["Spartanburg | 5TR Q","Inside town limits; full district + town code 5TR Q",414.0,201.1,0.0,0,5],["Spartanburg | 9 L","Inside town limits; full district + town code 9 L",370.0,141.2,0.0,0,5],["Spartanburg | 9EGF L","Inside town limits; full district + town code 9EGF L",406.8,141.2,0.0,0,5],["Spartanburg | 9TRF Q","Inside town limits; full district + town code 9TRF Q",370.0,141.2,0.0,0,5],["Spartanburg | 1IW E","Inside town limits; full district + town code 1IW E",463.3,217.2,0.0,0,5],["Spartanburg | 1IWICF E","Inside town limits; full district + town code 1IWICF E",484.1,217.2,0.0,0,5],["Spartanburg | 1IWINF E","Inside town limits; full district + town code 1IWINF E",466.7,217.2,0.0,0,5],["Spartanburg | 2IW E","Inside town limits; full district + town code 2IW E",421.2,194.1,0.0,0,5],["Spartanburg | 2IWICF E","Inside town limits; full district + town code 2IWICF E",442.0,194.1,0.0,0,5],["Spartanburg | 2IWNSF E","Inside town limits; full district + town code 2IWNSF E",452.2,194.1,0.0,0,5],["Spartanburg | 6IW E","Inside town limits; full district + town code 6IW E",408.4,189.1,0.0,0,5],["Spartanburg | 6IWNSF E","Inside town limits; full district + town code 6IWNSF E",439.4,189.1,0.0,0,5],["Spartanburg | 1LCF F","Inside town limits; full district + town code 1LCF F",497.2,217.2,0.0,0,5],["Spartanburg | 1SSLCF F","Inside town limits; full district + town code 1SSLCF F",505.8,217.2,0.0,0,5],["Spartanburg | 1IWTR G","Inside town limits; full district + town code 1IWTR G",453.4,217.2,0.0,0,5],["Spartanburg | 5SWNSF G","Inside town limits; full district + town code 5SWNSF G",412.9,201.1,0.0,0,5],["Spartanburg | 5SWTR G","Inside town limits; full district + town code 5SWTR G",406.9,201.1,0.0,0,5],["Spartanburg | 5TR G","Inside town limits; full district + town code 5TR G",395.9,201.1,0.0,0,5],["Spartanburg | 3GF H","Inside town limits; full district + town code 3GF H",501.4,253.8,0.0,0,5],["Spartanburg | 3PF H","Inside town limits; full district + town code 3PF H",491.4,253.8,0.0,0,5],["Spartanburg | 3SSPF H","Inside town limits; full district + town code 3SSPF H",500.0,253.8,0.0,0,5],["Spartanburg | 5SSSWRE R","Inside town limits; full district + town code 5SSSWRE R",372.2,201.1,0.0,0,5],["Spartanburg | 6SS Z","Inside town limits; full district + town code 6SS Z",417.4,189.1,0.0,0,5],["Spartanburg | 6SSWW Z","Inside town limits; full district + town code 6SSWW Z",427.4,189.1,0.0,0,5],["Spartanburg | 7DF Z","Inside town limits; full district + town code 7DF Z",516.2,220.7,0.0,0,5],["Spartanburg | 7RF Z","Inside town limits; full district + town code 7RF Z",514.7,220.7,0.0,0,5],["Spartanburg | 7SS Z","Inside town limits; full district + town code 7SS Z",484.8,220.7,0.0,0,5],["Spartanburg | 7SSCAF Z","Inside town limits; full district + town code 7SSCAF Z",522.8,220.7,0.0,0,5],["Spartanburg | 7SSEDP Z","Inside town limits; full district + town code 7SSEDP Z",484.8,220.7,0.0,0,5],["Spartanburg | 7SSGF Z","Inside town limits; full district + town code 7SSGF Z",514.8,220.7,0.0,0,5],["Spartanburg | 7SSHF Z","Inside town limits; full district + town code 7SSHF Z",551.8,220.7,0.0,0,5],["Spartanburg | 7SSRF Z","Inside town limits; full district + town code 7SSRF Z",523.3,220.7,0.0,0,5],["Spartanburg | 7SSSD Z","Inside town limits; full district + town code 7SSSD Z",484.8,220.7,0.0,0,5],["Spartanburg | 7SSUCF Z","Inside town limits; full district + town code 7SSUCF Z",508.5,220.7,0.0,0,5],["Spartanburg | 5DUF I","Inside town limits; full district + town code 5DUF I",404.7,201.1,0.0,0,5],["Spartanburg | 5SF I","Inside town limits; full district + town code 5SF I",424.8,201.1,0.0,0,5],["Spartanburg | 5SSSWPSF I","Inside town limits; full district + town code 5SSSWPSF I",429.6,201.1,0.0,0,5],["Spartanburg | 5SSSWSF I","Inside town limits; full district + town code 5SSSWSF I",444.4,201.1,0.0,0,5],["Spartanburg | 5SWDUF I","Inside town limits; full district + town code 5SWDUF I",415.7,201.1,0.0,0,5],["Spartanburg | 5SWNSF I","Inside town limits; full district + town code 5SWNSF I",432.8,201.1,0.0,0,5],["Spartanburg | 5SWSF I","Inside town limits; full district + town code 5SWSF I",435.8,201.1,0.0,0,5],["Spartanburg | 6NSF I","Inside town limits; full district + town code 6NSF I",424.4,189.1,0.0,0,5],["Spartanburg | 6SWNSF I","Inside town limits; full district + town code 6SWNSF I",435.4,189.1,0.0,0,5],["Spartanburg | 4WWTAF J","Inside town limits; full district + town code 4WWTAF J",463.0,215.9,0.0,0,5]],"s":["Needs parcel district / annual quote; not a county-wide flat rate","Millage only. Add parcel stormwater / flat fees. Confirm tax district by parcel.","Includes $110 household solid-waste fee. City / special districts require Custom.","Includes county fire / sewer; add applicable flat fees. Cities require Custom.","School relief = current + general + McCarthy/Teszler + vocational; school bonds retained. Add flat fees.","Includes municipal levy; add parcel flat fees. Match BOTH district and town code."]};
+const COM={BELLE:["Bellevue",475,"Y"],BENGR:["Benjamin's Grove",455,"Y"],CLAIB:["Claiborne",700,"Y"],FOUCL:["Founders Club",125,"Q"],HARRI:["Harrington",500,"Y"],HINFA:["Hinson Farm",425,"Y"],IRBGL:["Irby Glen",450,"Y"],KAYFA:["Kayfield at Midway",550,"Y"],BELTH:["Bellevue Townhomes",200,"M"],CRATH:["Craigstone Townhomes",145,"M"],RIVTH:["Riverbrooke Townhomes",130,"M"]};
+const hoaMo=c=>{const x=COM[c];if(!x)return 0;return x[2]=="Y"?x[1]/12:x[2]=="Q"?x[1]/3:x[1]};
+// [homesite, address, plan, price, sqft, bed, bath, closing help on sheet, note]
+const SPECS=[
+["BENGR-194","343 Goodison Way","Sullivan",489900,2704,4,3.5,14697],["BENGR-195","339 Goodison Way","Edgefield",489900,3130,4,3.5,14697],["BENGR-196","335 Goodison Way","Charleston",489900,3483,5,4,14697],["BENGR-197","331 Goodison Way","Caldwell",445000,2071,4,3,13350],["BENGR-198","327 Goodison Way","Avery",419900,2562,4,3,12597],["BENGR-199","323 Goodison Way","Edgefield",464900,3130,4,3.5,13947],["BENGR-201","315 Goodison Way","Sullivan",444900,2704,4,3.5,13347],
+["RIVTH-34","613 Autumn Lake Rd","Ashland",245000,1817,3,2.5,7350],["RIVTH-37","605 Autumn Lake Rd","Ashland",270000,1817,3,2.5,8100],["RIVTH-38","603 Autumn Lake Rd","Ashland",249900,1817,3,2.5,7497],["RIVTH-41","303 Dunlea Way","Ashland",270000,1817,3,2.5,8100],["RIVTH-42","301 Dunlea Way","Cary",289500,1904,3,2.5,8685],["RIVTH-44","211 Dunlea Way","Ashland",250000,1817,3,2.5,7500],
+["CLAIB-088","1024 Horse Whisper Run","Raleigh",389900,2449,4,3.5,11697],["CLAIB-097","1120 Stable Way","Fenwick",339900,1738,3,2,10197],["CLAIB-098","1124 Stable Way","Cypress",399900,2486,4,3,11997],["CLAIB-111","1125 Stable Way","Avery",399900,2568,4,3,11997],["CLAIB-112","1121 Stable Way","Raleigh",429900,2449,4,3.5,12897],
+["FOUCL-06","1724 Constitution Ln","Avery",414900,2568,4,3,12447],["FOUCL-42","1821 Betsy Ross Dr","Avery",399900,2568,4,3,11997],["FOUCL-43","1817 Betsy Ross Dr","Raleigh",424900,2449,4,4,12747],["FOUCL-44","1813 Betsy Ross Dr","Cypress",414900,2438,4,3,12447],["FOUCL-50","1824 Betsy Ross Dr","Cypress",439900,2438,4,3,13197],
+["HARRI-341","620 Whittier","Cypress",349900,2438,4,3,10497,"Confirm price before quoting"],
+["HINFA-097","610 Bluestem Circle","Ellerbe",399900,1913,3,2.5,11997],["HINFA-099","606 Bluestem Circle","Ellerbe",389900,1913,3,2.5,11697],["HINFA-105","607 Bluestem Circle","Edinburg",424900,2542,4,3.5,12747],["HINFA-106","609 Bluestem Circle","Clayton",424900,2381,3,2.5,12747],["HINFA-107","611 Bluestem Circle","Dillon",422500,2335,3,2.5,12675],["HINFA-108","613 Bluestem Circle","Arlington",417500,2230,3,2.5,12525],
+["IRBGL-04","516 Hardison Ln","Drexel",374900,2591,4,2.5,3749],["IRBGL-05","520 Hardison Ln","Avery",399900,2568,4,3,3999],["IRBGL-14","606 Stroble Court","Newberry",349900,2142,5,3,3499],["IRBGL-45","607 Stroble Court","Ellerbe",324900,1913,3,2.5,3249],
+["KAYFA-078","404 Ladybug Ln","Charleston",524900,3796,5,4,15747],["KAYFA-082","194 Kayfield Farms Dr","Davidson",474900,3051,5,3,14247],["KAYFA-119","210 Kayfield Farms Dr","Raleigh",474900,2867,4,3.5,14247],
+["BELTH-13","205 Toal Ct","Cary",242000,1909,3,2.5,7260],["BELTH-16","211 Toal Ct","Cary",244500,1909,3,2.5,7335],["BELTH-17","215 Toal Ct","Cary",245500,1909,3,2.5,7365],["BELTH-19","219 Toal Ct","Ashland",250000,1817,3,2.5,7500],["BELTH-20","221 Toal Ct","Cary",262500,1909,3,2.5,7875],
+["CRATH-02","110 Brayden Run","Bristol",252500,1732,3,2.5,7575],["CRATH-03","112 Brayden Run","Bristol",225000,1732,3,2.5,6750],["CRATH-04","114 Brayden Run","Cary",265000,1909,3,2.5,7950],["CRATH-05","118 Brayden Run","Cary",293500,1909,3,2.5,8805],["CRATH-06","120 Brayden Run","Bristol",281500,1732,3,2.5,8445],["CRATH-07","122 Brayden Run","Cary",295000,1944,3,2.5,8850]];
+// TBB communities (column order) and plans: [plan, included elevation, "X 5300|Y 1000", ...base prices per TCOM]
+const TCOM=[["BENGR","Benjamin's Grove"],["CLAIB","Claiborne"],["FOUCL","Founders Club"],["HINFA","Hinson Farm"],["IRBGL","Irby Glen"],["KAYFA","Kayfield at Midway"],["BELLE38","Bellevue (38' lots)"],["BELLE42","Bellevue (42' lots)"]];
+const PLANS=[
+["Avery","A","B 5300|K 10750|L 11000",429990,349900,387990,0,339490,0,0,0],
+["Caldwell +2","B","C 3100|F 3500",439990,0,0,0,0,0,0,0],
+["Charleston","A","C 7300|D 8750|M 6000",479990,0,0,0,0,479990,0,0],
+["Cypress","C","F 5500|I 16000|S 7000|T 7000",0,374900,413990,0,358490,0,0,0],
+["Davidson","A","B 6500|D 8100|H 12500|V 8900",0,414990,430490,0,0,439990,0,0],
+["Drexel","A","D 6900|F 3500",0,373490,0,0,353990,0,0,0],
+["Edgefield","A","B 4000|C 5250|E 4900",459990,0,0,0,0,459990,0,0],
+["Fenwick","A","B 5300|C 4000|E 8500",0,351900,0,0,0,0,0,0],
+["McDowell","A","B 4500|C 7500|M 8600",478990,0,467990,0,0,478990,0,0],
+["Raleigh","A","D 5400|K 6000|M 7500",0,372490,409490,0,359990,424990,0,0],
+["Stanley","A","B 4500|C 6000|E 8500",0,329900,0,0,319490,0,0,0],
+["Sullivan +2","A","B 10500|C 4500",454490,0,0,0,0,454490,0,0],
+["Wescott","A","B 3500|C 3500|D 5500|E 5000",0,364490,404990,0,0,0,0,0],
+["Arlington","D","B 6000|E 1300|F 4500",0,0,0,390990,0,0,312990,0],
+["Burke","A","B 3000|C 4000|D 1000|E 7000",0,0,0,0,0,0,309490,0],
+["Burton 1C","A","B 3000|C 3500|D 5500",0,0,0,0,0,0,0,277990],
+["Clayton","A","B 3000|C 4000|D 0|E 5500|F 4000",0,0,0,399490,0,0,325490,328990],
+["Dillon","D","C 7500|E 5000|F 4500",0,0,0,399990,0,0,324490,327990],
+["Edinburg","A","C 7000|D 3000|E 7500",0,0,0,411990,0,0,0,340990],
+["Ellerbe","A","B 3200|C 4500|F 4400|G 1000|H 5400|I 5000|J 4500|K 6000",0,0,0,379990,324990,0,0,300490],
+["Graham","A","B 4000|C 6000|D 3500|E 4000|F 5500",0,0,0,0,0,0,301990,0],
+["Newberry","A","B 3000|D 6500|E 6800",0,0,0,0,334990,0,0,0],
+["Whitlock","A","B 2500|C 5000|D 4500",0,0,0,0,0,0,0,303490]];
+const LOANS=[["fha","FHA"],["c5","Conv 5%"],["c20","Conv 20%"],["va","VA"],["usda","USDA"]];
+const A={fhaUp:1.75,fhaMi:.55,convMi:.73,usdaUp:1,usdaMi:.35,vaFirst:2.15,vaSub:3.3,va5:1.5,va10:1.25};
+const DEF={mode:"spec",loan:"fha",
+ spec:{home:"",price:400000},
+ tbb:{com:"",plan:"",elev:"",base:377100,lot:8500,struct:14400,design:0},
+ rates:{spec:{fha:7.25,c5:7.25,c20:5.25,va:5.25,usda:7.25},tbb:{fha:7.25,c5:7.25,c20:7.25,va:7.25,usda:7.25}},
+ dp:{fha:3.5,c5:5,c20:20,va:0,usda:0},add:{fha:0,c5:0,c20:0,va:0,usda:0},mi:{fha:"",c5:"",c20:"",va:"",usda:""},
+ term:30,va:"Subsequent use",
+ tm:"Planning %",pct:.8,quote:"",county:"Greenville",prof:"Greenville | 005",legal:"Yes",mills:"",school:"",fees:"",other:0,
+ ins:.18,insq:"",hoa:0,bind:2,des:20,inc:3};
+const KEY="kc-payment-calc-v1";
+let s;
+try{s=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){s=structuredClone(DEF)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{if(v===""||v==null)return NaN;const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isNaN(n)?NaN:n};
+const isN=v=>!isNaN(num(v));
+const usd=n=>(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-US");
+const fmtMoneyInput=v=>isN(v)?Math.round(num(v)).toLocaleString("en-US"):"";
+
+// ---------- fill selects ----------
+const byCom={};SPECS.forEach(h=>{const c=h[0].split("-")[0];(byCom[c]=byCom[c]||[]).push(h)});
+$("s-home").innerHTML='<option value="">Or type a price below</option>'+Object.keys(byCom).map(c=>`<optgroup label="${esc(COM[c][0])}">`+byCom[c].map(h=>`<option value="${esc(h[0])}">${esc(h[1])} · ${esc(h[2])} · ${usd(h[3])}</option>`).join("")+"</optgroup>").join("");
+$("t-com").innerHTML='<option value="">Choose…</option>'+TCOM.map((c,i)=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
+const counties=[...new Set(TAX.t.map(r=>r[0].split(" | ")[0]))].sort();
+$("x-county").innerHTML=counties.map(c=>`<option>${esc(c)}</option>`).join("");
+$("loans").innerHTML=LOANS.map(([k,n])=>`<button data-loan="${k}" id="lb-${k}"><b>${n}</b><span id="lm-${k}"></span></button>`).join("");
+
+function fillPlans(){
+  const ci=TCOM.findIndex(c=>c[0]==s.tbb.com);
+  const list=ci<0?[]:PLANS.filter(p=>p[3+ci]>0);
+  $("t-plan").innerHTML='<option value="">'+(ci<0?"Pick a community":"Choose…")+'</option>'+list.map(p=>`<option>${esc(p[0])}</option>`).join("");
+  $("t-plan").value=s.tbb.plan;
+}
+function fillElev(){
+  const p=PLANS.find(p=>p[0]==s.tbb.plan);
+  if(!p){$("t-elev").innerHTML='<option value="">Pick a plan</option>';return}
+  const opts=[[p[1],0]].concat(p[2].split("|").map(x=>{const [l,a]=x.split(" ");return [l,+a]}));
+  $("t-elev").innerHTML=opts.map(([l,a],i)=>`<option value="${l}">${l}${i==0?" (included)":" · +"+usd(a)}</option>`).join("");
+  $("t-elev").value=s.tbb.elev||p[1];
+}
+const elevAmt=()=>{const p=PLANS.find(p=>p[0]==s.tbb.plan);if(!p||!s.tbb.elev)return 0;const m=p[2].split("|").find(x=>x.split(" ")[0]==s.tbb.elev);return m?+m.split(" ")[1]:0};
+function fillProfiles(){
+  const rows=TAX.t.filter(r=>r[0].split(" | ")[0]==s.county);
+  $("x-prof").innerHTML=rows.map(r=>{const code=r[0].split(" | ")[1];const d=r[1]&&!/^Enter parcel/.test(r[1])?" · "+r[1]:"";return `<option value="${esc(r[0])}">${esc(code+d)}</option>`}).join("");
+  if(!rows.some(r=>r[0]==s.prof))s.prof=rows[0]?rows[0][0]:"";
+  $("x-prof").value=s.prof;
+}
+
+// ---------- math ----------
+function taxAnnual(price){
+  if(s.tm=="Annual quote")return isN(s.quote)?num(s.quote):NaN;
+  if(s.tm=="Planning %")return price*num(s.pct)/100;
+  const r=TAX.t.find(r=>r[0]==s.prof)||[];
+  const mills=isN(s.mills)?num(s.mills):r[2],school=isN(s.school)?num(s.school):r[3],fees=isN(s.fees)?num(s.fees):(r[5]||0),credit=r[4]||0;
+  if(mills==null||isNaN(mills)||(s.legal=="Yes"&&(school==null||isNaN(school))))return NaN;
+  const ratio=s.legal=="Yes"?.04:.06;
+  return Math.max(0,price*ratio*(mills-(s.legal=="Yes"?school:0))/1000-price*credit-(num(s.other)||0))+fees;
+}
+function taxStatus(){
+  if(s.tm=="Planning %")return"Planning only, not county verified";
+  if(s.tm=="Annual quote")return isN(s.quote)?"Annual quote used":"Enter the annual quote";
+  return isNaN(taxAnnual(1e5))?"Enter district millage / relief":"District estimate, confirm fees";
+}
+function prices(){
+  if(s.mode=="spec")return{price:num(s.spec.price)||0,sub:num(s.spec.price)||0,design:0};
+  const t=s.tbb,sub=(num(t.base)||0)+(num(t.lot)||0)+elevAmt()+(num(t.struct)||0),d=num(t.design)||0;
+  return{price:sub+d,sub,design:d};
+}
+function calc(k){
+  const P=prices(),price=P.price;
+  const down=price*(num(s.dp[k])||0)/100+(num(s.add[k])||0);
+  const base=price-down;
+  let up=0;
+  if(k=="fha")up=A.fhaUp;else if(k=="usda")up=A.usdaUp;
+  else if(k=="va"){const r=price>0?down/price:0;up=price<=0||s.va=="Exempt"?0:r>=.1?A.va10:r>=.05?A.va5:s.va=="First use"?A.vaFirst:A.vaSub}
+  const upfront=base*up/100,loan=base+upfront;
+  const rate=num(s.rates[s.mode][k])||0,n=(num(s.term)||30)*12,i=rate/1200;
+  const pi=loan<=0?0:i==0?loan/n:loan*i/(1-Math.pow(1+i,-n));
+  const miPct={fha:A.fhaMi,c5:A.convMi,c20:0,va:0,usda:A.usdaMi}[k];
+  const mi=isN(s.mi[k])?num(s.mi[k]):loan*miPct/100/12;
+  const ta=taxAnnual(price),tax=ta/12;
+  const ins=isN(s.insq)?num(s.insq):price*(num(s.ins)||0)/100/12;
+  const hoa=num(s.hoa)||0;
+  const total=isNaN(tax)?NaN:pi+mi+tax+ins+hoa;
+  const dep=s.mode=="spec"?price*(num(s.bind)||0)/100:P.sub*(num(s.bind)||0)/100+P.design*(num(s.des)||0)/100;
+  const h=s.mode=="spec"&&SPECS.find(h=>h[0]==s.spec.home);
+  const inc=h?h[7]:price*(num(s.inc)||0)/100;
+  return{price,down,dpPct:price?down/price:0,base,up,upfront,loan,rate,pi,mi,tax,ta,ins,hoa,total,dep,inc,incFromSheet:!!h};
+}
+
+// ---------- render ----------
+const COLORS=["#0000F8","#7A7AFF","#333333","#B9A68E","#C9C9C9"];
+function render(){
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode==s.mode));
+  $("spec-card").hidden=s.mode!="spec";$("tbb-card").hidden=s.mode!="tbb";
+  const L=Object.fromEntries(LOANS.map(([k])=>[k,calc(k)]));
+  LOANS.forEach(([k])=>{$("lb-"+k).setAttribute("aria-pressed",k==s.loan);$("lm-"+k).textContent=isNaN(L[k].total)?"—":usd(L[k].total)});
+  const c=L[s.loan],name=LOANS.find(l=>l[0]==s.loan)[1];
+  $("h-lbl").textContent="Est. monthly payment · "+name;
+  $("h-big").textContent=isNaN(c.total)?"Set taxes":usd(c.total);
+  $("h-lbl2").textContent=`${usd(c.price)} home · ${usd(c.down)} down · ${s.term||30}-yr at ${c.rate}% example rate`;
+  const parts=[["Principal & interest",c.pi],["Mortgage insurance",c.mi],["Property taxes",c.tax],["Home insurance",c.ins],["HOA",c.hoa]];
+  const tot=parts.reduce((a,p)=>a+(isNaN(p[1])?0:p[1]),0)||1;
+  $("bar").innerHTML=parts.map((p,i)=>`<i style="width:${(isNaN(p[1])?0:p[1])/tot*100}%;background:${COLORS[i]}"></i>`).join("");
+  $("key").innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span><i style="background:${COLORS[parts.indexOf(p)]}"></i>${p[0]}</span>`).join("");
+  $("monthly").innerHTML=parts.map(p=>`<li><span>${p[0]}</span><span>${isNaN(p[1])?"Set tax":usd(p[1])}</span></li>`).join("")+`<li class="tot"><span>Total per month</span><span>${isNaN(c.total)?"—":usd(c.total)}</span></li>`;
+  $("taxflag").textContent="Taxes: "+taxStatus();
+  const credit=Math.min(c.dep,c.down),still=Math.max(0,c.down-c.dep),above=Math.max(0,c.dep-c.down);
+  const upName={fha:"FHA upfront MI",va:"VA funding fee",usda:"USDA guarantee fee"}[s.loan];
+  const P=prices();
+  const cash=[["Purchase price",usd(c.price)],[`Down payment (${(c.dpPct*100).toFixed(c.dpPct*100%1?1:0)}%)`,usd(c.down)],["Base loan",usd(c.base)]];
+  if(upName)cash.push([`${upName} (${c.up}%, financed)`,usd(c.upfront)]);
+  cash.push(["Final loan amount",usd(c.loan),1]);
+  if(s.mode=="tbb"){cash.push([`Structural deposit (${s.bind}%)`,usd(P.sub*num(s.bind)/100)]);if(P.design)cash.push([`Design Studio deposit (${s.des}%)`,usd(P.design*num(s.des)/100)])}
+  cash.push(["Total binder deposit",usd(c.dep),1]);
+  cash.push(["Deposit credit toward down",usd(credit)]);
+  cash.push(above>0?["Deposit above down payment",usd(above)]:["Down payment still needed",usd(still),1]);
+  cash.push([c.incFromSheet?"Potential lender incentive (sheet)":`Potential lender incentive (${s.inc}%)`,usd(c.inc)]);
+  cash.push(["Est. annual taxes",isNaN(c.ta)?"Set tax":usd(c.ta)]);
+  if(c.down>c.price&&c.price>0)cash.unshift(["Check","Down exceeds price",1]);
+  $("cash").innerHTML=cash.map(r=>`<li${r[2]?' class="tot"':""}><span>${esc(r[0])}</span><span>${esc(r[1])}</span></li>`).join("");
+  // spec info
+  const h=SPECS.find(h=>h[0]==s.spec.home);
+  $("s-info").textContent=h?`${COM[h[0].split("-")[0]][0]} · ${h[0]} · ${h[4].toLocaleString()} sq ft · ${h[5]} bed · ${h[6]} bath`+(h[8]?" · "+h[8]:""):"";
+  $("t-total").textContent=usd(P.price);
+  // loan settings
+  $("loan-sum").textContent="Loan settings · "+name;
+  $("va-box").hidden=s.loan!="va";
+  // tax panes
+  document.querySelectorAll("[data-tm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tm==s.tm));
+  $("tx-plan").hidden=s.tm!="Planning %";$("tx-quote").hidden=s.tm!="Annual quote";$("tx-dist").hidden=s.tm!="District millage";
+  const r=TAX.t.find(r=>r[0]==s.prof);
+  $("x-info").textContent=r?TAX.s[r[6]]:"";
+  $("x-mills").placeholder=r&&r[2]!=null?r[2].toFixed(1):"Enter mills";
+  $("x-school").placeholder=r&&r[3]!=null?r[3].toFixed(1):"Enter mills";
+  $("x-fees").placeholder=r&&r[5]?String(r[5]):"0";
+  $("o-des-box").hidden=s.mode!="tbb";
+  $("o-bind-l").textContent=s.mode=="tbb"?"Structural deposit (%)":"Binder deposit (%)";
+  save();
+}
+function syncInputs(){
+  const set=(id,v,money)=>{const el=$(id);if(document.activeElement!==el)el.value=money?fmtMoneyInput(v):(v??"")};
+  $("s-home").value=s.spec.home;set("s-price",s.spec.price,1);
+  $("t-com").value=s.tbb.com;fillPlans();fillElev();
+  set("t-base",s.tbb.base,1);set("t-lot",s.tbb.lot,1);set("t-struct",s.tbb.struct,1);set("t-design",s.tbb.design,1);
+  set("l-rate",s.rates[s.mode][s.loan]);set("l-term",s.term);set("l-dp",s.dp[s.loan]);set("l-add",s.add[s.loan],1);set("l-mi",s.mi[s.loan],1);$("l-va").value=s.va;
+  set("x-pct",s.pct);set("x-quote",s.quote,1);$("x-county").value=s.county;fillProfiles();$("x-legal").value=s.legal;
+  set("x-mills",s.mills);set("x-school",s.school);set("x-fees",s.fees,1);set("x-other",s.other,1);
+  set("o-ins",s.ins);set("o-insq",s.insq,1);set("o-hoa",Math.round((num(s.hoa)||0)*100)/100);set("o-bind",s.bind);set("o-des",s.des);set("o-inc",s.inc);
+}
+const all=()=>{syncInputs();render()};
+
+// ---------- events ----------
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{s.mode=b.dataset.mode;if(s.mode=="tbb"&&s.tbb.com)s.hoa=hoaMo(s.tbb.com.slice(0,5));if(s.mode=="spec"&&s.spec.home)s.hoa=hoaMo(s.spec.home.split("-")[0]);all()});
+$("loans").onclick=e=>{const b=e.target.closest("[data-loan]");if(b){s.loan=b.dataset.loan;all()}};
+document.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{s.tm=b.dataset.tm;all()});
+$("s-home").onchange=e=>{s.spec.home=e.target.value;const h=SPECS.find(h=>h[0]==s.spec.home);if(h){s.spec.price=h[3];s.hoa=hoaMo(h[0].split("-")[0])}all()};
+$("t-com").onchange=e=>{s.tbb.com=e.target.value;s.tbb.plan="";s.tbb.elev="";s.hoa=hoaMo(s.tbb.com.slice(0,5));all()};
+$("t-plan").onchange=e=>{s.tbb.plan=e.target.value;const p=PLANS.find(p=>p[0]==s.tbb.plan),ci=TCOM.findIndex(c=>c[0]==s.tbb.com);s.tbb.elev=p?p[1]:"";if(p&&ci>=0)s.tbb.base=p[3+ci];all()};
+$("t-elev").onchange=e=>{s.tbb.elev=e.target.value;all()};
+const bind=(id,fn)=>$(id).addEventListener("input",e=>{fn(e.target.value);render()});
+bind("s-price",v=>{s.spec.price=num(v)||0;if(s.spec.home){s.spec.home="";$("s-home").value=""}});
+bind("t-base",v=>s.tbb.base=num(v)||0);bind("t-lot",v=>s.tbb.lot=num(v)||0);bind("t-struct",v=>s.tbb.struct=num(v)||0);bind("t-design",v=>s.tbb.design=num(v)||0);
+bind("l-rate",v=>s.rates[s.mode][s.loan]=v);bind("l-term",v=>s.term=v);bind("l-dp",v=>s.dp[s.loan]=v);bind("l-add",v=>s.add[s.loan]=num(v)||0);bind("l-mi",v=>s.mi[s.loan]=v);
+$("l-va").onchange=e=>{s.va=e.target.value;render()};
+bind("x-pct",v=>s.pct=v);bind("x-quote",v=>s.quote=v);
+$("x-county").onchange=e=>{s.county=e.target.value;s.mills="";s.school="";s.fees="";all()};
+$("x-prof").onchange=e=>{s.prof=e.target.value;s.mills="";s.school="";s.fees="";all()};
+$("x-legal").onchange=e=>{s.legal=e.target.value;render()};
+bind("x-mills",v=>s.mills=v);bind("x-school",v=>s.school=v);bind("x-fees",v=>s.fees=v);bind("x-other",v=>s.other=num(v)||0);
+bind("o-ins",v=>s.ins=v);bind("o-insq",v=>s.insq=v);bind("o-hoa",v=>s.hoa=v);bind("o-bind",v=>s.bind=v);bind("o-des",v=>s.des=v);bind("o-inc",v=>s.inc=v);
+document.querySelectorAll("[data-money]").forEach(el=>el.addEventListener("blur",()=>{if(el.value!=="")el.value=fmtMoneyInput(el.value)}));
+$("reset").onclick=()=>{s=structuredClone(DEF);all();toast("Reset to sheet defaults")};
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)}
+$("copy").onclick=async()=>{
+  const P=prices(),h=SPECS.find(h=>h[0]==s.spec.home);
+  let head=s.mode=="spec"?(h?`${h[1]} (${COM[h[0].split("-")[0]][0]}), ${h[2]} plan`:"Quick move-in home"):`${s.tbb.plan||"To-be-built home"}${s.tbb.com?" at "+TCOM.find(c=>c[0]==s.tbb.com)[1]:""}`;
+  const lines=[head,`Est. price ${usd(P.price)}`,"",...LOANS.map(([k,n])=>{const c=calc(k);return `${n}: about ${isNaN(c.total)?"—":usd(c.total)}/mo with ${usd(c.down)} down`}),"",`Binder deposit: ${usd(calc(s.loan).dep)}`,"Estimates only, not a loan approval or rate offer. Payments include estimated taxes, insurance"+((num(s.hoa)||0)>0?", HOA":"")+" and mortgage insurance where it applies."];
+  try{await navigator.clipboard.writeText(lines.join("\n"));toast("Summary copied")}catch(e){toast("Copy isn't allowed here")}
+};
+all();
+}
+</script>
+</body>
+</html>
