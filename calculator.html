@@ -46,6 +46,10 @@ input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px 
 .loans b{font-size:12px;font-weight:700}
 .loans span{font-size:13px;font-weight:500;opacity:.95}
 .loans button[aria-pressed=true]{background:#fff;color:#0000F8;border-color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 14px;border-radius:22px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.warn{color:#c40000;font-weight:600}
 .lines{margin:0;padding:0;list-style:none}
 .lines li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .lines li:last-child{border-bottom:0}
@@ -123,6 +127,16 @@ details .in{padding:0 16px 16px}
   <div class="loans" id="loans"></div>
 </section>
 
+<section class="card" id="dp-card">
+  <h2 id="dp-h">Down payment</h2>
+  <div class="row2">
+    <div><label for="d-pct">Percent</label><input id="d-pct" inputmode="decimal"></div>
+    <div><label for="d-amt">Amount</label><input id="d-amt" inputmode="numeric" data-money></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="note" id="dp-note"></p>
+</section>
+
 <section class="card">
   <h2>Monthly breakdown</h2>
   <div class="bar" id="bar"></div>
@@ -144,15 +158,11 @@ details .in{padding:0 16px 16px}
       <div><label for="l-rate">Example rate (%)</label><input id="l-rate" inputmode="decimal"></div>
       <div><label for="l-term">Term (years)</label><input id="l-term" inputmode="numeric"></div>
     </div>
-    <div class="row2">
-      <div><label for="l-dp">Min. down (%)</label><input id="l-dp" inputmode="decimal"></div>
-      <div><label for="l-add">Extra down ($)</label><input id="l-add" inputmode="numeric" data-money></div>
-    </div>
     <label for="l-mi">Monthly MI / PMI quote (optional)</label>
     <input id="l-mi" inputmode="numeric" data-money placeholder="Uses planning % if blank">
     <div id="va-box"><label for="l-va">VA use</label>
       <select id="l-va"><option>First use</option><option>Subsequent use</option><option>Exempt</option></select></div>
-    <p class="note">Rates are editable examples, not lender offers. Down payment, extra down and MI quote apply to the loan you have selected.</p>
+    <p class="note">Rates are editable examples, not lender offers. The rate and MI quote apply to the loan you have selected.</p>
   </div>
 </details>
 
@@ -260,6 +270,10 @@ const PLANS=[
 ["Newberry","A","B 3000|D 6500|E 6800",0,0,0,0,334990,0,0,0],
 ["Whitlock","A","B 2500|C 5000|D 4500",0,0,0,0,0,0,0,303490]];
 const LOANS=[["fha","FHA"],["c5","Conv 5%"],["c20","Conv 20%"],["va","VA"],["usda","USDA"]];
+const MIN={fha:3.5,c5:3,c20:3,va:0,usda:0};
+const CHIPS={fha:[3.5,5,10,20],c5:[3,5,10,15,20],c20:[5,10,15,20,25],va:[0,5,10,20],usda:[0,5,10]};
+const pctTxt=v=>{const n=Math.round(v*100)/100;return String(n)};
+const lname=k=>k=="c5"||k=="c20"?"Conv "+pctTxt(num(s.dp[k])||0)+"%":LOANS.find(l=>l[0]==k)[1];
 const A={fhaUp:1.75,fhaMi:.55,convMi:.73,usdaUp:1,usdaMi:.35,vaFirst:2.15,vaSub:3.3,va5:1.5,va10:1.25};
 const DEF={mode:"spec",loan:"fha",
  spec:{home:"",price:400000},
@@ -272,6 +286,7 @@ const DEF={mode:"spec",loan:"fha",
 const KEY="kc-payment-calc-v1";
 let s;
 try{s=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){s=structuredClone(DEF)}
+s.add={fha:0,c5:0,c20:0,va:0,usda:0};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -286,7 +301,7 @@ $("s-home").innerHTML='<option value="">Or type a price below</option>'+Object.k
 $("t-com").innerHTML='<option value="">Choose…</option>'+TCOM.map((c,i)=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
 const counties=[...new Set(TAX.t.map(r=>r[0].split(" | ")[0]))].sort();
 $("x-county").innerHTML=counties.map(c=>`<option>${esc(c)}</option>`).join("");
-$("loans").innerHTML=LOANS.map(([k,n])=>`<button data-loan="${k}" id="lb-${k}"><b>${n}</b><span id="lm-${k}"></span></button>`).join("");
+$("loans").innerHTML=LOANS.map(([k,n])=>`<button data-loan="${k}" id="lb-${k}"><b id="ln-${k}">${n}</b><span id="lm-${k}"></span></button>`).join("");
 
 function fillPlans(){
   const ci=TCOM.findIndex(c=>c[0]==s.tbb.com);
@@ -339,7 +354,7 @@ function calc(k){
   const upfront=base*up/100,loan=base+upfront;
   const rate=num(s.rates[s.mode][k])||0,n=(num(s.term)||30)*12,i=rate/1200;
   const pi=loan<=0?0:i==0?loan/n:loan*i/(1-Math.pow(1+i,-n));
-  const miPct={fha:A.fhaMi,c5:A.convMi,c20:0,va:0,usda:A.usdaMi}[k];
+  const conv=k=="c5"||k=="c20";const miPct=conv?(price>0&&down/price>=.2?0:A.convMi):{fha:A.fhaMi,va:0,usda:A.usdaMi}[k];
   const mi=isN(s.mi[k])?num(s.mi[k]):loan*miPct/100/12;
   const ta=taxAnnual(price),tax=ta/12;
   const ins=isN(s.insq)?num(s.insq):price*(num(s.ins)||0)/100/12;
@@ -357,8 +372,14 @@ function render(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode==s.mode));
   $("spec-card").hidden=s.mode!="spec";$("tbb-card").hidden=s.mode!="tbb";
   const L=Object.fromEntries(LOANS.map(([k])=>[k,calc(k)]));
-  LOANS.forEach(([k])=>{$("lb-"+k).setAttribute("aria-pressed",k==s.loan);$("lm-"+k).textContent=isNaN(L[k].total)?"—":usd(L[k].total)});
-  const c=L[s.loan],name=LOANS.find(l=>l[0]==s.loan)[1];
+  LOANS.forEach(([k])=>{$("ln-"+k).textContent=lname(k);$("lb-"+k).setAttribute("aria-pressed",k==s.loan);$("lm-"+k).textContent=isNaN(L[k].total)?"—":usd(L[k].total)});
+  const c=L[s.loan],name=lname(s.loan);
+  const dpv=num(s.dp[s.loan])||0;
+  $("dp-h").textContent="Down payment · "+name;
+  $("chips").innerHTML=CHIPS[s.loan].map(v=>`<button data-dp="${v}" aria-pressed="${Math.abs(dpv-v)<1e-9}">${v}%${v==MIN[s.loan]&&s.loan=="fha"?" min":""}</button>`).join("");
+  const nt=$("dp-note");
+  if(dpv<MIN[s.loan]){nt.className="note warn";nt.textContent=`Below the usual ${MIN[s.loan]}% minimum for ${s.loan=="fha"?"FHA":"conventional"}.`}
+  else{nt.className="note";nt.textContent=s.loan=="fha"?"FHA minimum is 3.5%. Type any amount or tap a preset.":s.loan=="va"||s.loan=="usda"?"No down payment required. Putting money down lowers the loan"+(s.loan=="va"?" and the VA funding fee at 5% and 10%.":"."):"Type any amount or tap a preset. Under 20% down adds an estimated PMI; at 20% or more, PMI drops off."}
   $("h-lbl").textContent="Est. monthly payment · "+name;
   $("h-big").textContent=isNaN(c.total)?"Set taxes":usd(c.total);
   $("h-lbl2").textContent=`${usd(c.price)} home · ${usd(c.down)} down · ${s.term||30}-yr at ${c.rate}% example rate`;
@@ -406,7 +427,7 @@ function syncInputs(){
   $("s-home").value=s.spec.home;set("s-price",s.spec.price,1);
   $("t-com").value=s.tbb.com;fillPlans();fillElev();
   set("t-base",s.tbb.base,1);set("t-lot",s.tbb.lot,1);set("t-struct",s.tbb.struct,1);set("t-design",s.tbb.design,1);
-  set("l-rate",s.rates[s.mode][s.loan]);set("l-term",s.term);set("l-dp",s.dp[s.loan]);set("l-add",s.add[s.loan],1);set("l-mi",s.mi[s.loan],1);$("l-va").value=s.va;
+  set("l-rate",s.rates[s.mode][s.loan]);set("l-term",s.term);set("d-pct",pctTxt(num(s.dp[s.loan])||0));set("d-amt",prices().price*(num(s.dp[s.loan])||0)/100,1);set("l-mi",s.mi[s.loan],1);$("l-va").value=s.va;
   set("x-pct",s.pct);set("x-quote",s.quote,1);$("x-county").value=s.county;fillProfiles();$("x-legal").value=s.legal;
   set("x-mills",s.mills);set("x-school",s.school);set("x-fees",s.fees,1);set("x-other",s.other,1);
   set("o-ins",s.ins);set("o-insq",s.insq,1);set("o-hoa",Math.round((num(s.hoa)||0)*100)/100);set("o-bind",s.bind);set("o-des",s.des);set("o-inc",s.inc);
@@ -422,9 +443,13 @@ $("t-com").onchange=e=>{s.tbb.com=e.target.value;s.tbb.plan="";s.tbb.elev="";s.h
 $("t-plan").onchange=e=>{s.tbb.plan=e.target.value;const p=PLANS.find(p=>p[0]==s.tbb.plan),ci=TCOM.findIndex(c=>c[0]==s.tbb.com);s.tbb.elev=p?p[1]:"";if(p&&ci>=0)s.tbb.base=p[3+ci];all()};
 $("t-elev").onchange=e=>{s.tbb.elev=e.target.value;all()};
 const bind=(id,fn)=>$(id).addEventListener("input",e=>{fn(e.target.value);render()});
+const refreshAmt=()=>{const el=$("d-amt");if(document.activeElement!==el)el.value=fmtMoneyInput(prices().price*(num(s.dp[s.loan])||0)/100)};
+["s-price","t-base","t-lot","t-struct","t-design"].forEach(id=>$(id).addEventListener("input",()=>setTimeout(refreshAmt)));
 bind("s-price",v=>{s.spec.price=num(v)||0;if(s.spec.home){s.spec.home="";$("s-home").value=""}});
 bind("t-base",v=>s.tbb.base=num(v)||0);bind("t-lot",v=>s.tbb.lot=num(v)||0);bind("t-struct",v=>s.tbb.struct=num(v)||0);bind("t-design",v=>s.tbb.design=num(v)||0);
-bind("l-rate",v=>s.rates[s.mode][s.loan]=v);bind("l-term",v=>s.term=v);bind("l-dp",v=>s.dp[s.loan]=v);bind("l-add",v=>s.add[s.loan]=num(v)||0);bind("l-mi",v=>s.mi[s.loan]=v);
+bind("l-rate",v=>s.rates[s.mode][s.loan]=v);bind("l-term",v=>s.term=v);$("d-pct").addEventListener("input",e=>{s.dp[s.loan]=e.target.value;const el=$("d-amt");el.value=fmtMoneyInput(prices().price*(num(s.dp[s.loan])||0)/100);render()});
+$("d-amt").addEventListener("input",e=>{const p=prices().price;s.dp[s.loan]=p>0?Math.round((num(e.target.value)||0)/p*10000)/100:0;$("d-pct").value=pctTxt(s.dp[s.loan]);render()});
+$("chips").onclick=e=>{const b=e.target.closest("[data-dp]");if(b){s.dp[s.loan]=+b.dataset.dp;all()}};bind("l-mi",v=>s.mi[s.loan]=v);
 $("l-va").onchange=e=>{s.va=e.target.value;render()};
 bind("x-pct",v=>s.pct=v);bind("x-quote",v=>s.quote=v);
 $("x-county").onchange=e=>{s.county=e.target.value;s.mills="";s.school="";s.fees="";all()};
@@ -438,7 +463,7 @@ function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");cl
 $("copy").onclick=async()=>{
   const P=prices(),h=SPECS.find(h=>h[0]==s.spec.home);
   let head=s.mode=="spec"?(h?`${h[1]} (${COM[h[0].split("-")[0]][0]}), ${h[2]} plan`:"Quick move-in home"):`${s.tbb.plan||"To-be-built home"}${s.tbb.com?" at "+TCOM.find(c=>c[0]==s.tbb.com)[1]:""}`;
-  const lines=[head,`Est. price ${usd(P.price)}`,"",...LOANS.map(([k,n])=>{const c=calc(k);return `${n}: about ${isNaN(c.total)?"—":usd(c.total)}/mo with ${usd(c.down)} down`}),"",`Binder deposit: ${usd(calc(s.loan).dep)}`,"Estimates only, not a loan approval or rate offer. Payments include estimated taxes, insurance"+((num(s.hoa)||0)>0?", HOA":"")+" and mortgage insurance where it applies."];
+  const lines=[head,`Est. price ${usd(P.price)}`,"",...LOANS.map(([k])=>{const c=calc(k),n=lname(k);return `${n}: about ${isNaN(c.total)?"—":usd(c.total)}/mo with ${usd(c.down)} down`}),"",`Binder deposit: ${usd(calc(s.loan).dep)}`,"Estimates only, not a loan approval or rate offer. Payments include estimated taxes, insurance"+((num(s.hoa)||0)>0?", HOA":"")+" and mortgage insurance where it applies."];
   try{await navigator.clipboard.writeText(lines.join("\n"));toast("Summary copied")}catch(e){toast("Copy isn't allowed here")}
 };
 all();
